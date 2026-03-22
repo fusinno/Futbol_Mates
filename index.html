@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Mates Goal - Torneo</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: #1a1a2e;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100dvh;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+
+#game-container {
+  width: 100%;
+  max-width: 500px;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ===================== */
+/* === PANTALLA SCREENS */
+/* ===================== */
+.screen {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  display: none;
+  flex-direction: column;
+  z-index: 100;
+  overflow-y: auto;
+}
+.screen.active { display: flex; }
+
+/* === TITLE SCREEN === */
+#title-screen {
+  background: linear-gradient(135deg, #0f3460 0%, #1a1a2e 50%, #16213e 100%);
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+}
+#title-screen h1 {
+  font-size: 2.8rem;
+  color: #FFD700;
+  text-shadow: 3px 3px 10px rgba(0,0,0,0.5);
+  text-align: center;
+}
+#title-screen p {
+  color: #87CEEB;
+  font-size: 1rem;
+  text-align: center;
+  padding: 0 20px;
+}
+.main-btn {
+  padding: 16px 48px;
+  font-size: 1.3rem;
+  font-weight: bold;
+  background: #FFD700;
+  color: #1a1a2e;
+  border: none;
+  border-radius: 30px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.15s;
+  margin-top: 10px;
+}
+.main-btn:active { transform: scale(0.95); }
+
+/* === TEAM SELECT === */
+#team-screen {
+  background: #1a1a2e;
+  padding: 16px;
+  gap: 12px;
+}
+#team-screen h2 {
+  color: #FFD700;
+  text-align: center;
+  font-size: 1.4rem;
+}
+#team-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  padding: 4px;
+  flex: 1;
+  align-content: start;
+}
+.team-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 4px;
+  background: #16213e;
+  border: 3px solid #0f3460;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+  touch-action: manipulation;
+}
+.team-card:active { transform: scale(0.95); }
+.team-card.selected {
+  border-color: #FFD700;
+  background: #1e3a6e;
+  box-shadow: 0 0 12px rgba(255,215,0,0.3);
+}
+.team-flag { line-height: 0; }
+.team-name {
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: bold;
+  text-align: center;
+  line-height: 1.1;
+}
+#confirm-team {
+  padding: 14px;
+  font-size: 1.2rem;
+  font-weight: bold;
+  background: #FFD700;
+  color: #1a1a2e;
+  border: none;
+  border-radius: 16px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: all 0.15s;
+  opacity: 0.4;
+  pointer-events: none;
+}
+#confirm-team.ready {
+  opacity: 1;
+  pointer-events: auto;
+}
+#confirm-team:active { transform: scale(0.97); }
+
+/* === BRACKET SCREEN === */
+#bracket-screen {
+  background: #1a1a2e;
+  padding: 10px;
+  gap: 8px;
+}
+#bracket-screen h2 {
+  color: #FFD700;
+  text-align: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+#round-label {
+  color: #87CEEB;
+  text-align: center;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+#bracket-container {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px 0;
+}
+.bracket-match {
+  display: flex;
+  align-items: center;
+  background: #16213e;
+  border-radius: 10px;
+  padding: 6px 10px;
+  gap: 8px;
+  border: 2px solid #0f3460;
+  min-height: 48px;
+}
+.bracket-match.current-match {
+  border-color: #FFD700;
+  box-shadow: 0 0 10px rgba(255,215,0,0.2);
+}
+.bracket-match.played {
+  opacity: 0.7;
+}
+.bm-team {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+.bm-team.winner { color: #00ff88; font-weight: bold; }
+.bm-team.loser { color: #666; }
+.bm-flag { line-height: 0; flex-shrink: 0; }
+.bm-name {
+  font-size: 0.75rem;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bm-team.winner .bm-name { color: #00ff88; }
+.bm-team.loser .bm-name { color: #666; }
+.bm-vs {
+  color: #FFD700;
+  font-weight: bold;
+  font-size: 0.75rem;
+  flex-shrink: 0;
+}
+.bm-score {
+  color: #fff;
+  font-weight: bold;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+  min-width: 40px;
+  text-align: center;
+}
+#bracket-play-btn {
+  padding: 14px;
+  font-size: 1.2rem;
+  font-weight: bold;
+  background: #FFD700;
+  color: #1a1a2e;
+  border: none;
+  border-radius: 16px;
+  cursor: pointer;
+  touch-action: manipulation;
+  flex-shrink: 0;
+}
+#bracket-play-btn:active { transform: scale(0.97); }
+
+/* === MATCH INTRO === */
+#match-intro {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.85);
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  z-index: 60;
+}
+#match-intro.show { display: flex; }
+.intro-vs {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.intro-team {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.intro-flag { line-height: 0; }
+.intro-name { color: #fff; font-size: 1rem; font-weight: bold; }
+.intro-vs-text { color: #FFD700; font-size: 2rem; font-weight: bold; }
+.intro-round { color: #87CEEB; font-size: 1rem; margin-bottom: 8px; }
+
+/* === CHAMPION SCREEN === */
+#champion-screen {
+  background: linear-gradient(135deg, #0f3460, #1a1a2e);
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+}
+#champion-screen h1 {
+  color: #FFD700;
+  font-size: 2rem;
+  text-align: center;
+}
+#champion-flag { font-size: 5rem; }
+#champion-name { color: #fff; font-size: 1.6rem; font-weight: bold; }
+.trophy { font-size: 4rem; }
+
+/* ==================== */
+/* === GAME FIELD ===== */
+/* ==================== */
+#game-screen {
+  display: none;
+  flex-direction: column;
+  height: 100%;
+}
+#game-screen.active { display: flex; }
+
+#field-area {
+  flex: 1 1 55%;
+  background: linear-gradient(180deg, #87CEEB 0%, #87CEEB 35%, #2d8a4e 35%, #1a6b35 100%);
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+#field-area::before {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 10%;
+  width: 80%; height: 40%;
+  border: 2px solid rgba(255,255,255,0.2);
+  border-bottom: none;
+}
+
+/* === MATCH HUD (score header) === */
+#match-hud {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  background: rgba(0,0,0,0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 6px 12px;
+  gap: 10px;
+  z-index: 15;
+}
+.mh-team {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: 1;
+}
+.mh-team:last-child { justify-content: flex-end; }
+.mh-flag { line-height: 0; flex-shrink: 0; }
+.mh-name { color: #fff; font-size: 0.7rem; font-weight: bold; }
+.mh-score {
+  color: #FFD700;
+  font-size: 1.4rem;
+  font-weight: bold;
+  min-width: 22px;
+  text-align: center;
+}
+.mh-vs { color: #aaa; font-size: 0.8rem; }
+#penalty-dots {
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  padding: 2px 0;
+  background: rgba(0,0,0,0.7);
+  position: absolute;
+  top: 36px;
+  left: 0; right: 0;
+  z-index: 15;
+}
+.pen-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: #333;
+  border: 1px solid #555;
+}
+.pen-dot.scored { background: #00ff88; border-color: #00ff88; }
+.pen-dot.missed { background: #ff4444; border-color: #ff4444; }
+.pen-dot.rival-scored { background: #00ff88; border-color: #00ff88; }
+.pen-dot.rival-missed { background: #ff4444; border-color: #ff4444; }
+.pen-separator {
+  width: 2px;
+  background: #555;
+  margin: 0 3px;
+}
+
+/* === PORTERIA === */
+#goal {
+  position: absolute;
+  top: 28%; left: 15%;
+  width: 70%; height: 35%;
+  border: 6px solid #fff;
+  border-bottom: none;
+  border-radius: 4px 4px 0 0;
+  background: rgba(0,0,0,0.15);
+}
+#goal::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background:
+    repeating-linear-gradient(90deg, transparent, transparent 18px, rgba(255,255,255,0.12) 18px, rgba(255,255,255,0.12) 20px),
+    repeating-linear-gradient(0deg, transparent, transparent 18px, rgba(255,255,255,0.12) 18px, rgba(255,255,255,0.12) 20px);
+}
+#goal::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: -3px; right: -3px;
+  height: 6px; background: #fff;
+  border-radius: 0 0 3px 3px;
+}
+
+/* === PORTERO === */
+#goalkeeper {
+  position: absolute;
+  top: 30%; left: 50%;
+  transform: translateX(-50%);
+  width: 18%; height: 34%;
+  z-index: 5;
+  transition: left 0.2s ease-out, transform 0.2s ease-out;
+}
+.gk-svg {
+  width: 100%; height: 100%;
+  filter: drop-shadow(2px 3px 2px rgba(0,0,0,0.3));
+}
+/* Brazos SVG animables */
+.gk-arm-l, .gk-arm-r {
+  transition: transform 0.25s ease-out;
+}
+.gk-arm-l { transform-origin: 26px 59px; }
+.gk-arm-r { transform-origin: 74px 59px; }
+
+/* === IDLE === */
+#goalkeeper.idle {
+  animation: gkSway 1.2s ease-in-out infinite;
+}
+@keyframes gkSway {
+  0% { left: 38%; } 25% { left: 55%; }
+  50% { left: 42%; } 75% { left: 58%; }
+  100% { left: 38%; }
+}
+#goalkeeper.idle .gk-svg {
+  animation: gkBounce 0.6s ease-in-out infinite;
+}
+@keyframes gkBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+#goalkeeper.idle .gk-arm-l {
+  animation: armL 1.2s ease-in-out infinite;
+}
+#goalkeeper.idle .gk-arm-r {
+  animation: armR 1.2s ease-in-out infinite;
+}
+@keyframes armL {
+  0%, 100% { transform: rotate(8deg); }
+  50% { transform: rotate(-8deg); }
+}
+@keyframes armR {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(8deg); }
+}
+
+/* === DIVES === */
+#goalkeeper.dive-left {
+  left: 18% !important; animation: none !important;
+  transform: translateX(-50%) rotate(-30deg) !important;
+  transition: left 0.25s ease-out, transform 0.25s ease-out !important;
+}
+#goalkeeper.dive-left .gk-svg { animation: none !important; }
+#goalkeeper.dive-left .gk-arm-l { transform: rotate(-70deg) !important; animation: none !important; }
+#goalkeeper.dive-left .gk-arm-r { transform: rotate(-50deg) !important; animation: none !important; }
+
+#goalkeeper.dive-center {
+  left: 50% !important; animation: none !important;
+  transform: translateX(-50%) translateY(-10px) !important;
+  transition: left 0.2s ease-out, transform 0.2s ease-out !important;
+}
+#goalkeeper.dive-center .gk-svg { animation: none !important; }
+#goalkeeper.dive-center .gk-arm-l { transform: rotate(-55deg) !important; animation: none !important; }
+#goalkeeper.dive-center .gk-arm-r { transform: rotate(55deg) !important; animation: none !important; }
+
+#goalkeeper.dive-right {
+  left: 82% !important; animation: none !important;
+  transform: translateX(-50%) rotate(30deg) !important;
+  transition: left 0.25s ease-out, transform 0.25s ease-out !important;
+}
+#goalkeeper.dive-right .gk-svg { animation: none !important; }
+#goalkeeper.dive-right .gk-arm-l { transform: rotate(50deg) !important; animation: none !important; }
+#goalkeeper.dive-right .gk-arm-r { transform: rotate(70deg) !important; animation: none !important; }
+
+/* === INDICADORES === */
+#horizontal-indicator {
+  position: absolute;
+  bottom: 22%; left: 50%;
+  width: 0; height: 0;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  border-bottom: 16px solid #ff4444;
+  z-index: 10; transform: translateX(-50%);
+  display: none;
+  filter: drop-shadow(0 0 4px rgba(255,68,68,0.6));
+}
+#vertical-indicator {
+  position: absolute;
+  right: 12%; bottom: 50%;
+  width: 0; height: 0;
+  border-top: 10px solid transparent;
+  border-bottom: 10px solid transparent;
+  border-right: 16px solid #44aaff;
+  z-index: 10; display: none;
+  filter: drop-shadow(0 0 4px rgba(68,170,255,0.6));
+}
+
+/* === BALON === */
+#ball {
+  position: absolute;
+  bottom: 8%; left: 50%;
+  transform: translateX(-50%);
+  width: 10%; aspect-ratio: 1;
+  z-index: 8;
+  transition: all 0.6s ease-in;
+  filter: drop-shadow(2px 3px 3px rgba(0,0,0,0.4));
+}
+
+.lock-marker { position: absolute; z-index: 9; display: none; }
+#h-lock {
+  bottom: 22%;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-bottom: 12px solid #00ff88;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 0 4px rgba(0,255,136,0.6));
+}
+#v-lock {
+  right: 12%;
+  border-top: 8px solid transparent;
+  border-bottom: 8px solid transparent;
+  border-right: 12px solid #00ff88;
+  filter: drop-shadow(0 0 4px rgba(0,255,136,0.6));
+}
+
+/* === QUESTION AREA === */
+#question-area {
+  flex: 0 0 auto;
+  background: #0f3460;
+  padding: 12px 16px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+#phase-label {
+  color: #87CEEB;
+  font-size: 0.85rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+#timer-bar-container {
+  width: 100%; height: 8px;
+  background: #1a1a2e;
+  border-radius: 4px;
+  overflow: hidden;
+}
+#timer-bar {
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, #ff4444, #FFD700, #00ff88);
+  border-radius: 4px;
+  transition: width 3s linear;
+}
+#question-text {
+  color: #fff;
+  font-size: 1.8rem;
+  font-weight: bold;
+  min-height: 2.2rem;
+}
+#answers {
+  display: flex;
+  gap: 12px; width: 100%;
+  justify-content: center;
+}
+.answer-btn {
+  flex: 1; max-width: 120px;
+  padding: 14px 8px;
+  font-size: 1.3rem; font-weight: bold;
+  border: 3px solid #fff;
+  border-radius: 12px;
+  background: #16213e; color: #fff;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: all 0.15s;
+  min-height: 52px;
+}
+.answer-btn:active { transform: scale(0.95); }
+.answer-btn.correct { background: #00cc66 !important; border-color: #00ff88 !important; }
+.answer-btn.wrong { background: #cc3333 !important; border-color: #ff4444 !important; }
+
+/* === RESULT OVERLAY === */
+#result-overlay {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 40;
+  pointer-events: none;
+}
+#result-overlay.show { display: flex; }
+#result-text {
+  font-size: 3.5rem;
+  font-weight: bold;
+  text-shadow: 3px 3px 10px rgba(0,0,0,0.6);
+  animation: resultPop 0.4s ease-out;
+}
+@keyframes resultPop {
+  0% { transform: scale(0); opacity: 0; }
+  60% { transform: scale(1.3); }
+  100% { transform: scale(1); opacity: 1; }
+}
+#result-text.goal { color: #00ff88; }
+#result-text.save { color: #FFD700; }
+#result-text.miss { color: #ff4444; }
+</style>
+</head>
+<body>
+<div id="game-container">
+
+  <!-- TITLE SCREEN -->
+  <div id="title-screen" class="screen active">
+    <h1>MATES GOAL</h1>
+    <p>Resuelve operaciones y gana el torneo</p>
+    <button class="main-btn" id="start-btn">JUGAR TORNEO</button>
+  </div>
+
+  <!-- TEAM SELECT -->
+  <div id="team-screen" class="screen">
+    <h2>Elige tu equipo</h2>
+    <div id="team-grid"></div>
+    <button id="confirm-team">CONFIRMAR EQUIPO</button>
+  </div>
+
+  <!-- BRACKET -->
+  <div id="bracket-screen" class="screen">
+    <h2>CUADRO DEL TORNEO</h2>
+    <div id="round-label"></div>
+    <div id="bracket-container"></div>
+    <button id="bracket-play-btn">JUGAR PARTIDO</button>
+  </div>
+
+  <!-- GAME FIELD -->
+  <div id="game-screen">
+    <div id="field-area">
+      <div id="match-hud">
+        <div class="mh-team">
+          <span class="mh-flag" id="mh-flag1"></span>
+          <span class="mh-name" id="mh-name1"></span>
+        </div>
+        <span class="mh-score" id="mh-score1">0</span>
+        <span class="mh-vs">-</span>
+        <span class="mh-score" id="mh-score2">0</span>
+        <div class="mh-team">
+          <span class="mh-name" id="mh-name2"></span>
+          <span class="mh-flag" id="mh-flag2"></span>
+        </div>
+      </div>
+      <div id="penalty-dots"></div>
+      <div id="goal"></div>
+      <div id="goalkeeper" class="idle"><svg class="gk-svg" viewBox="0 0 100 150" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="shirtGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="rgba(255,255,255,0.15)"/>
+            <stop offset="100%" stop-color="rgba(0,0,0,0.12)"/>
+          </linearGradient>
+          <radialGradient id="skinGrad" cx="45%" cy="38%" r="55%">
+            <stop offset="0%" stop-color="#fdd5c0"/>
+            <stop offset="100%" stop-color="#e8a88a"/>
+          </radialGradient>
+        </defs>
+        <!-- Sombra suelo -->
+        <ellipse cx="50" cy="148" rx="26" ry="4" fill="rgba(0,0,0,0.22)"/>
+        <!-- Pierna izq: media + bota -->
+        <rect x="31" y="108" width="13" height="26" rx="5" fill="#00aa44"/>
+        <rect x="31" y="127" width="13" height="9" rx="3" fill="#1a1a1a"/>
+        <path d="M29,135 Q30,140 37,140 L45,140 Q46,138 44,136 L29,136Z" fill="#111"/>
+        <!-- Pierna der: media + bota -->
+        <rect x="56" y="108" width="13" height="26" rx="5" fill="#00aa44"/>
+        <rect x="56" y="127" width="13" height="9" rx="3" fill="#1a1a1a"/>
+        <path d="M71,135 Q70,140 63,140 L55,140 Q54,138 56,136 L71,136Z" fill="#111"/>
+        <!-- Pantalón -->
+        <path d="M28,95 Q28,92 32,92 L68,92 Q72,92 72,95 L72,112 Q65,114 50,114 Q35,114 28,112Z" fill="#111"/>
+        <!-- Camiseta -->
+        <path d="M24,52 Q22,50 24,48 L38,48 Q42,44 50,44 Q58,44 62,48 L76,48 Q78,50 76,52 L76,97 Q68,100 50,100 Q32,100 24,97Z" fill="#00cc44"/>
+        <path d="M24,52 Q22,50 24,48 L38,48 Q42,44 50,44 Q58,44 62,48 L76,48 Q78,50 76,52 L76,97 Q68,100 50,100 Q32,100 24,97Z" fill="url(#shirtGrad)"/>
+        <!-- Cuello V -->
+        <path d="M42,48 L50,56 L58,48" fill="none" stroke="#009933" stroke-width="3" stroke-linejoin="round"/>
+        <!-- Número -->
+        <text x="50" y="84" text-anchor="middle" font-size="20" font-weight="bold" font-family="Arial" fill="#fff" opacity="0.85">1</text>
+        <!-- Brazo izquierdo -->
+        <g class="gk-arm-l">
+          <path d="M24,54 L6,54 Q2,54 2,58 L2,62 Q2,66 6,66 L24,66" fill="#00bb44" stroke="#009933" stroke-width="0.5"/>
+          <rect x="0" y="52" width="10" height="16" rx="4" fill="#ff7700"/>
+          <rect x="1" y="54" width="7" height="3" rx="1.5" fill="#ff9944"/>
+          <rect x="1" y="59" width="7" height="3" rx="1.5" fill="#ff9944"/>
+          <rect x="1" y="63" width="7" height="3" rx="1.5" fill="#ff9944"/>
+        </g>
+        <!-- Brazo derecho -->
+        <g class="gk-arm-r">
+          <path d="M76,54 L94,54 Q98,54 98,58 L98,62 Q98,66 94,66 L76,66" fill="#00bb44" stroke="#009933" stroke-width="0.5"/>
+          <rect x="90" y="52" width="10" height="16" rx="4" fill="#ff7700"/>
+          <rect x="92" y="54" width="7" height="3" rx="1.5" fill="#ff9944"/>
+          <rect x="92" y="59" width="7" height="3" rx="1.5" fill="#ff9944"/>
+          <rect x="92" y="63" width="7" height="3" rx="1.5" fill="#ff9944"/>
+        </g>
+        <!-- Cuello piel -->
+        <rect x="42" y="40" width="16" height="10" rx="4" fill="url(#skinGrad)"/>
+        <!-- Cabeza -->
+        <ellipse cx="50" cy="28" rx="18" ry="20" fill="url(#skinGrad)"/>
+        <!-- Orejas -->
+        <ellipse cx="32" cy="30" rx="4" ry="5" fill="#e8a88a"/>
+        <ellipse cx="68" cy="30" rx="4" ry="5" fill="#e8a88a"/>
+        <!-- Pelo -->
+        <path d="M32,22 Q33,6 50,4 Q67,6 68,22 Q66,12 50,10 Q34,12 32,22Z" fill="#2a1a0e"/>
+        <path d="M32,22 Q34,18 38,16" stroke="#2a1a0e" stroke-width="3" fill="none"/>
+        <path d="M68,22 Q66,18 62,16" stroke="#2a1a0e" stroke-width="3" fill="none"/>
+        <!-- Cejas -->
+        <path d="M39,22 Q42,20 46,22" stroke="#3a2510" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <path d="M54,22 Q58,20 61,22" stroke="#3a2510" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <!-- Ojos -->
+        <ellipse cx="43" cy="27" rx="4" ry="4.5" fill="#fff"/>
+        <ellipse cx="57" cy="27" rx="4" ry="4.5" fill="#fff"/>
+        <circle cx="43" cy="27.5" r="2.5" fill="#3a2510"/>
+        <circle cx="57" cy="27.5" r="2.5" fill="#3a2510"/>
+        <circle cx="42" cy="27" r="1" fill="#fff"/>
+        <circle cx="56" cy="27" r="1" fill="#fff"/>
+        <!-- Nariz -->
+        <path d="M48,30 Q50,34 52,30" stroke="#d4957a" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+        <!-- Boca -->
+        <path d="M44,37 Q47,39 50,39 Q53,39 56,37" stroke="#c47060" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <!-- Mejillas -->
+        <circle cx="38" cy="34" r="3" fill="#f0a090" opacity="0.4"/>
+        <circle cx="62" cy="34" r="3" fill="#f0a090" opacity="0.4"/>
+      </svg></div>
+      <div id="horizontal-indicator"></div>
+      <div id="vertical-indicator"></div>
+      <div id="h-lock" class="lock-marker"></div>
+      <div id="v-lock" class="lock-marker"></div>
+      <div id="ball"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+        <defs>
+          <radialGradient id="ballG" cx="38%" cy="34%" r="58%">
+            <stop offset="0%" stop-color="#fff"/>
+            <stop offset="55%" stop-color="#f0f0f0"/>
+            <stop offset="85%" stop-color="#ccc"/>
+            <stop offset="100%" stop-color="#888"/>
+          </radialGradient>
+          <clipPath id="ballClip"><circle cx="100" cy="100" r="94"/></clipPath>
+        </defs>
+        <circle cx="100" cy="100" r="94" fill="url(#ballG)" stroke="#444" stroke-width="2.5"/>
+        <g clip-path="url(#ballClip)" stroke="#777" stroke-width="1.3" stroke-linejoin="round">
+          <!-- Pentágono central negro -->
+          <polygon points="100,68 118,81 111,102 89,102 82,81" fill="#1a1a1a"/>
+          <!-- Hexágonos blancos alrededor del centro -->
+          <polygon points="100,68 118,81 132,68 126,50 108,44 100,44" fill="#f8f8f8"/>
+          <polygon points="100,44 92,44 74,50 68,68 82,81 100,68" fill="#f8f8f8"/>
+          <polygon points="82,81 68,68 52,76 50,96 62,108 89,102" fill="#f8f8f8"/>
+          <polygon points="111,102 138,108 150,96 148,76 132,68 118,81" fill="#f8f8f8"/>
+          <polygon points="89,102 111,102 116,122 100,134 84,122" fill="#f8f8f8"/>
+          <!-- Pentágonos negros exteriores -->
+          <polygon points="100,44 108,44 114,24 100,14 86,24 92,44" fill="#1a1a1a"/>
+          <polygon points="132,68 126,50 142,38 158,48 160,68 148,76" fill="#1a1a1a"/>
+          <polygon points="68,68 74,50 58,38 42,48 40,68 52,76" fill="#1a1a1a"/>
+          <polygon points="150,96 148,76 160,68 174,80 170,102 158,108" fill="#f8f8f8"/>
+          <polygon points="50,96 52,76 40,68 26,80 30,102 42,108" fill="#f8f8f8"/>
+          <polygon points="138,108 150,96 158,108 154,130 140,138 124,128" fill="#1a1a1a"/>
+          <polygon points="62,108 50,96 42,108 46,130 60,138 76,128" fill="#1a1a1a"/>
+          <!-- Hexágonos inferiores -->
+          <polygon points="116,122 138,108 124,128 116,148 100,152 96,148 84,122" fill="#f8f8f8"/>
+          <polygon points="84,122 76,128 60,138 72,156 100,164 128,156 140,138 124,128 116,148 100,152 96,148" fill="#f8f8f8"/>
+          <!-- Pentágono inferior -->
+          <polygon points="100,164 128,156 134,174 100,190 66,174 72,156" fill="#1a1a1a"/>
+          <!-- Hexágonos superiores -->
+          <polygon points="114,24 126,50 142,38 146,18 130,8 114,12" fill="#f8f8f8"/>
+          <polygon points="86,24 74,50 58,38 54,18 70,8 86,12" fill="#f8f8f8"/>
+          <!-- Pentágono superior parcial -->
+          <polygon points="100,14 114,12 130,8 146,18 142,38 158,48" fill="#f8f8f8" fill-opacity="0"/>
+        </g>
+        <!-- Brillos -->
+        <ellipse cx="72" cy="58" rx="22" ry="16" fill="#fff" opacity="0.28" transform="rotate(-15 72 58)"/>
+        <ellipse cx="66" cy="48" rx="10" ry="6" fill="#fff" opacity="0.45" transform="rotate(-15 66 48)"/>
+      </svg></div>
+
+      <!-- Match intro overlay -->
+      <div id="match-intro">
+        <div class="intro-round" id="intro-round"></div>
+        <div class="intro-vs">
+          <div class="intro-team">
+            <span class="intro-flag" id="intro-flag1"></span>
+            <span class="intro-name" id="intro-name1"></span>
+          </div>
+          <span class="intro-vs-text">VS</span>
+          <div class="intro-team">
+            <span class="intro-flag" id="intro-flag2"></span>
+            <span class="intro-name" id="intro-name2"></span>
+          </div>
+        </div>
+      </div>
+
+      <div id="result-overlay">
+        <div id="result-text"></div>
+      </div>
+    </div>
+
+    <div id="question-area">
+      <div id="phase-label"></div>
+      <div id="timer-bar-container">
+        <div id="timer-bar"></div>
+      </div>
+      <div id="question-text">&nbsp;</div>
+      <div id="answers">
+        <button class="answer-btn" id="btn0"></button>
+        <button class="answer-btn" id="btn1"></button>
+        <button class="answer-btn" id="btn2"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHAMPION -->
+  <div id="champion-screen" class="screen">
+    <div class="trophy">🏆</div>
+    <h1>¡CAMPEON!</h1>
+    <span id="champion-flag"></span>
+    <span id="champion-name"></span>
+    <button class="main-btn" id="replay-btn">JUGAR DE NUEVO</button>
+  </div>
+
+</div>
+
+<script>
+// === HELPERS ===
+const $ = id => document.getElementById(id);
+function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// === FLAG SVG GENERATOR ===
+function flagSVG(id, size) {
+  const s = size || 32;
+  const w = Math.round(s * 1.5);
+  const h = s;
+  const designs = {
+    es: `<rect width="${w}" height="${h}" fill="#c60b1e"/><rect y="${Math.round(h*0.25)}" width="${w}" height="${Math.round(h*0.5)}" fill="#ffc400"/>`,
+    br: `<rect width="${w}" height="${h}" fill="#009c3b"/><polygon points="${w/2},${h*0.1} ${w*0.95},${h/2} ${w/2},${h*0.9} ${w*0.05},${h/2}" fill="#ffdf00"/><circle cx="${w/2}" cy="${h/2}" r="${h*0.18}" fill="#002776"/>`,
+    ar: `<rect width="${w}" height="${h}" fill="#74acdf"/><rect y="${Math.round(h/3)}" width="${w}" height="${Math.round(h/3)}" fill="#fff"/><circle cx="${w/2}" cy="${h/2}" r="${h*0.1}" fill="#f6b40e"/>`,
+    de: `<rect width="${w}" height="${Math.round(h/3)}" fill="#000"/><rect y="${Math.round(h/3)}" width="${w}" height="${Math.round(h/3)}" fill="#d00"/><rect y="${Math.round(h*2/3)}" width="${w}" height="${Math.round(h/3)}" fill="#ffce00"/>`,
+    fr: `<rect width="${Math.round(w/3)}" height="${h}" fill="#002395"/><rect x="${Math.round(w/3)}" width="${Math.round(w/3)}" height="${h}" fill="#fff"/><rect x="${Math.round(w*2/3)}" width="${Math.round(w/3)}" height="${h}" fill="#ed2939"/>`,
+    it: `<rect width="${Math.round(w/3)}" height="${h}" fill="#009246"/><rect x="${Math.round(w/3)}" width="${Math.round(w/3)}" height="${h}" fill="#fff"/><rect x="${Math.round(w*2/3)}" width="${Math.round(w/3)}" height="${h}" fill="#ce2b37"/>`,
+    gb: `<rect width="${w}" height="${h}" fill="#012169"/><line x1="0" y1="0" x2="${w}" y2="${h}" stroke="#fff" stroke-width="${h*0.12}"/><line x1="${w}" y1="0" x2="0" y2="${h}" stroke="#fff" stroke-width="${h*0.12}"/><line x1="0" y1="0" x2="${w}" y2="${h}" stroke="#c8102e" stroke-width="${h*0.06}"/><line x1="${w}" y1="0" x2="0" y2="${h}" stroke="#c8102e" stroke-width="${h*0.06}"/><rect x="${Math.round(w*0.4)}" width="${Math.round(w*0.2)}" height="${h}" fill="#fff"/><rect y="${Math.round(h*0.37)}" width="${w}" height="${Math.round(h*0.26)}" fill="#fff"/><rect x="${Math.round(w*0.43)}" width="${Math.round(w*0.14)}" height="${h}" fill="#c8102e"/><rect y="${Math.round(h*0.4)}" width="${w}" height="${Math.round(h*0.2)}" fill="#c8102e"/>`,
+    pt: `<rect width="${Math.round(w*0.4)}" height="${h}" fill="#006600"/><rect x="${Math.round(w*0.4)}" width="${Math.round(w*0.6)}" height="${h}" fill="#ff0000"/><circle cx="${Math.round(w*0.4)}" cy="${h/2}" r="${h*0.25}" fill="#ffdf00"/>`,
+    nl: `<rect width="${w}" height="${Math.round(h/3)}" fill="#ae1c28"/><rect y="${Math.round(h/3)}" width="${w}" height="${Math.round(h/3)}" fill="#fff"/><rect y="${Math.round(h*2/3)}" width="${w}" height="${Math.round(h/3)}" fill="#21468b"/>`,
+    be: `<rect width="${Math.round(w/3)}" height="${h}" fill="#000"/><rect x="${Math.round(w/3)}" width="${Math.round(w/3)}" height="${h}" fill="#ffd90c"/><rect x="${Math.round(w*2/3)}" width="${Math.round(w/3)}" height="${h}" fill="#f31830"/>`,
+    hr: `<rect width="${w}" height="${Math.round(h/3)}" fill="#ff0000"/><rect y="${Math.round(h/3)}" width="${w}" height="${Math.round(h/3)}" fill="#fff"/><rect y="${Math.round(h*2/3)}" width="${w}" height="${Math.round(h/3)}" fill="#171796"/><rect x="${Math.round(w*0.3)}" y="${Math.round(h*0.15)}" width="${Math.round(w*0.4)}" height="${Math.round(h*0.55)}" fill="#ff0000" stroke="#fff" stroke-width="1"/><line x1="${Math.round(w*0.3+w*0.4/3)}" y1="${Math.round(h*0.15)}" x2="${Math.round(w*0.3+w*0.4/3)}" y2="${Math.round(h*0.7)}" stroke="#fff" stroke-width="1"/><line x1="${Math.round(w*0.3+w*0.4*2/3)}" y1="${Math.round(h*0.15)}" x2="${Math.round(w*0.3+w*0.4*2/3)}" y2="${Math.round(h*0.7)}" stroke="#fff" stroke-width="1"/><line x1="${Math.round(w*0.3)}" y1="${Math.round(h*0.15+h*0.55/3)}" x2="${Math.round(w*0.7)}" y2="${Math.round(h*0.15+h*0.55/3)}" stroke="#fff" stroke-width="1"/>`,
+    uy: `<rect width="${w}" height="${h}" fill="#fff"/><rect width="${w}" height="${Math.round(h/9)}" fill="#001489"/><rect y="${Math.round(h*2/9)}" width="${w}" height="${Math.round(h/9)}" fill="#001489"/><rect y="${Math.round(h*4/9)}" width="${w}" height="${Math.round(h/9)}" fill="#001489"/><rect y="${Math.round(h*6/9)}" width="${w}" height="${Math.round(h/9)}" fill="#001489"/><rect y="${Math.round(h*8/9)}" width="${w}" height="${Math.round(h/9)}" fill="#001489"/><rect width="${Math.round(w*0.35)}" height="${Math.round(h*5/9)}" fill="#fff"/><circle cx="${Math.round(w*0.175)}" cy="${Math.round(h*5/18)}" r="${h*0.12}" fill="#fcd116"/>`,
+    mx: `<rect width="${Math.round(w/3)}" height="${h}" fill="#006847"/><rect x="${Math.round(w/3)}" width="${Math.round(w/3)}" height="${h}" fill="#fff"/><rect x="${Math.round(w*2/3)}" width="${Math.round(w/3)}" height="${h}" fill="#ce1126"/><circle cx="${w/2}" cy="${h/2}" r="${h*0.14}" fill="#6d3a1a"/>`,
+    jp: `<rect width="${w}" height="${h}" fill="#fff"/><circle cx="${w/2}" cy="${h/2}" r="${h*0.28}" fill="#bc002d"/>`,
+    kr: `<rect width="${w}" height="${h}" fill="#fff"/><circle cx="${w/2}" cy="${h/2}" r="${h*0.25}" fill="#c60c30"/><path d="M${w/2},${h/2} a${h*0.125},${h*0.125} 0 0,1 0,${h*0.25} a${h*0.25},${h*0.25} 0 0,0 0,-${h*0.5} a${h*0.125},${h*0.125} 0 0,1 0,${h*0.25}z" fill="#003478"/>`,
+    us: `<rect width="${w}" height="${h}" fill="#b22234"/><rect y="${Math.round(h/13*1)}" width="${w}" height="${Math.round(h/13)}" fill="#fff"/><rect y="${Math.round(h/13*3)}" width="${w}" height="${Math.round(h/13)}" fill="#fff"/><rect y="${Math.round(h/13*5)}" width="${w}" height="${Math.round(h/13)}" fill="#fff"/><rect y="${Math.round(h/13*7)}" width="${w}" height="${Math.round(h/13)}" fill="#fff"/><rect y="${Math.round(h/13*9)}" width="${w}" height="${Math.round(h/13)}" fill="#fff"/><rect y="${Math.round(h/13*11)}" width="${w}" height="${Math.round(h/13)}" fill="#fff"/><rect width="${Math.round(w*0.4)}" height="${Math.round(h*7/13)}" fill="#3c3b6e"/>`,
+  };
+  const inner = designs[id] || `<rect width="${w}" height="${h}" fill="#888"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,0.3);display:block;">${inner}</svg>`;
+}
+
+// === TEAMS ===
+const TEAMS = [
+  { id: 'es', name: 'España' },
+  { id: 'br', name: 'Brasil' },
+  { id: 'ar', name: 'Argentina' },
+  { id: 'de', name: 'Alemania' },
+  { id: 'fr', name: 'Francia' },
+  { id: 'it', name: 'Italia' },
+  { id: 'gb', name: 'Inglaterra' },
+  { id: 'pt', name: 'Portugal' },
+  { id: 'nl', name: 'Países Bajos' },
+  { id: 'be', name: 'Bélgica' },
+  { id: 'hr', name: 'Croacia' },
+  { id: 'uy', name: 'Uruguay' },
+  { id: 'mx', name: 'México' },
+  { id: 'jp', name: 'Japón' },
+  { id: 'kr', name: 'Corea Sur' },
+  { id: 'us', name: 'EE.UU.' },
+];
+
+// === TOURNAMENT STATE ===
+let playerTeam = null;
+let bracket = [];       // Array of rounds, each round is array of matches
+let currentRound = 0;   // 0=octavos, 1=cuartos, 2=semis, 3=final
+let currentMatchIdx = 0;
+const ROUND_NAMES = ['Octavos de Final', 'Cuartos de Final', 'Semifinal', 'FINAL'];
+const PENALTIES_PER_MATCH = 5;
+
+// === MATCH STATE ===
+let matchState = 'IDLE';
+let playerScore = 0;
+let rivalScore = 0;
+let penaltyNum = 0;  // 0..4
+let playerResults = [];  // 'scored'|'missed' per penalty
+let rivalResults = [];
+let currentQuestion = null;
+let timerTimeout = null;
+let animFrameId = null;
+let animStart = 0;
+let lockedH = null;
+let lockedV = null;
+let answered = false;
+
+// === ELEMENTS ===
+const goalkeeper = $('goalkeeper');
+const hIndicator = $('horizontal-indicator');
+const vIndicator = $('vertical-indicator');
+const hLock = $('h-lock');
+const vLock = $('v-lock');
+const ball = $('ball');
+const timerBar = $('timer-bar');
+const questionText = $('question-text');
+const phaseLabel = $('phase-label');
+const resultOverlay = $('result-overlay');
+const resultText = $('result-text');
+const btns = [$('btn0'), $('btn1'), $('btn2')];
+
+// ========================
+// SCREEN MANAGEMENT
+// ========================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $('game-screen').classList.remove('active');
+  $('game-screen').style.display = 'none';
+  const el = $(id);
+  if (el) el.classList.add('active');
+}
+
+function showGameScreen() {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $('game-screen').style.display = 'flex';
+  $('game-screen').classList.add('active');
+}
+
+// ========================
+// TITLE
+// ========================
+$('start-btn').addEventListener('click', () => {
+  showScreen('team-screen');
+  renderTeamGrid();
+});
+
+// ========================
+// TEAM SELECT
+// ========================
+let selectedTeamId = null;
+
+function renderTeamGrid() {
+  const grid = $('team-grid');
+  grid.innerHTML = '';
+  TEAMS.forEach(t => {
+    const card = document.createElement('div');
+    card.className = 'team-card';
+    card.dataset.id = t.id;
+    card.innerHTML = `<span class="team-flag">${flagSVG(t.id, 28)}</span><span class="team-name">${t.name}</span>`;
+    card.addEventListener('click', () => selectTeam(t.id));
+    grid.appendChild(card);
+  });
+}
+
+function selectTeam(id) {
+  selectedTeamId = id;
+  document.querySelectorAll('.team-card').forEach(c => {
+    c.classList.toggle('selected', c.dataset.id === id);
+  });
+  $('confirm-team').classList.add('ready');
+}
+
+$('confirm-team').addEventListener('click', () => {
+  if (!selectedTeamId) return;
+  playerTeam = TEAMS.find(t => t.id === selectedTeamId);
+  generateBracket();
+  currentRound = 0;
+  showScreen('bracket-screen');
+  renderBracket();
+});
+
+// ========================
+// BRACKET GENERATION
+// ========================
+function generateBracket() {
+  // Shuffle teams, ensuring player is in the mix
+  let others = TEAMS.filter(t => t.id !== playerTeam.id);
+  others = shuffle(others).slice(0, 15);
+  const allTeams = shuffle([playerTeam, ...others]);
+
+  // Create round of 16 (8 matches)
+  bracket = [];
+  const round1 = [];
+  for (let i = 0; i < 16; i += 2) {
+    round1.push({
+      team1: { ...allTeams[i] },
+      team2: { ...allTeams[i + 1] },
+      score1: null,
+      score2: null,
+      winner: null,
+      played: false,
+    });
+  }
+  bracket.push(round1);
+}
+
+function getPlayerMatchIndex(round) {
+  const matches = bracket[round];
+  if (!matches) return -1;
+  return matches.findIndex(m =>
+    m.team1.id === playerTeam.id || m.team2.id === playerTeam.id
+  );
+}
+
+function getRoundName(r) { return ROUND_NAMES[r] || 'Ronda'; }
+
+// ========================
+// BRACKET RENDERING
+// ========================
+function renderBracket() {
+  const round = bracket[currentRound];
+  $('round-label').textContent = getRoundName(currentRound);
+  const container = $('bracket-container');
+  container.innerHTML = '';
+
+  round.forEach((m, i) => {
+    const div = document.createElement('div');
+    div.className = 'bracket-match';
+    const isPlayer = m.team1.id === playerTeam.id || m.team2.id === playerTeam.id;
+    if (isPlayer && !m.played) div.classList.add('current-match');
+    if (m.played) div.classList.add('played');
+
+    const w = m.winner;
+    const t1class = w ? (w === m.team1.id ? 'winner' : 'loser') : '';
+    const t2class = w ? (w === m.team2.id ? 'winner' : 'loser') : '';
+    const scoreText = m.played ? `${m.score1} - ${m.score2}` : 'vs';
+
+    div.innerHTML = `
+      <div class="bm-team ${t1class}">
+        <span class="bm-flag">${flagSVG(m.team1.id, 18)}</span>
+        <span class="bm-name">${m.team1.name}</span>
+      </div>
+      <span class="bm-score">${scoreText}</span>
+      <div class="bm-team ${t2class}">
+        <span class="bm-name">${m.team2.name}</span>
+        <span class="bm-flag">${flagSVG(m.team2.id, 18)}</span>
+      </div>`;
+    container.appendChild(div);
+  });
+
+  // Check if all matches in round are done
+  const allPlayed = round.every(m => m.played);
+  const playerMatch = getPlayerMatchIndex(currentRound);
+  const playerAlive = playerMatch !== -1;
+
+  if (!playerAlive) {
+    // Player was eliminated (shouldn't happen if we handle correctly)
+    $('bracket-play-btn').textContent = 'VOLVER';
+    $('bracket-play-btn').onclick = () => { showScreen('title-screen'); };
+  } else if (!round[playerMatch].played) {
+    // Simulate non-player matches first, then play
+    $('bracket-play-btn').textContent = 'JUGAR PARTIDO';
+    $('bracket-play-btn').onclick = () => startMatch(currentRound, playerMatch);
+  } else if (allPlayed) {
+    // Advance to next round
+    if (currentRound >= 3) {
+      // Tournament done, player won!
+      showChampion();
+      return;
+    }
+    advanceRound();
+    renderBracket();
+  }
+}
+
+function simulateNonPlayerMatches(round) {
+  bracket[round].forEach((m, i) => {
+    if (m.played) return;
+    const isPlayer = m.team1.id === playerTeam.id || m.team2.id === playerTeam.id;
+    if (isPlayer) return;
+    // Random result
+    m.score1 = randInt(0, 5);
+    m.score2 = randInt(0, 5);
+    while (m.score1 === m.score2) {
+      m.score1 = randInt(0, 5);
+      m.score2 = randInt(0, 5);
+    }
+    m.winner = m.score1 > m.score2 ? m.team1.id : m.team2.id;
+    m.played = true;
+  });
+}
+
+function advanceRound() {
+  const prevRound = bracket[currentRound];
+  const nextMatches = [];
+  for (let i = 0; i < prevRound.length; i += 2) {
+    const w1 = prevRound[i].winner === prevRound[i].team1.id ? prevRound[i].team1 : prevRound[i].team2;
+    const w2 = prevRound[i + 1].winner === prevRound[i + 1].team1.id ? prevRound[i + 1].team1 : prevRound[i + 1].team2;
+    nextMatches.push({
+      team1: { ...w1 },
+      team2: { ...w2 },
+      score1: null,
+      score2: null,
+      winner: null,
+      played: false,
+    });
+  }
+  bracket.push(nextMatches);
+  currentRound++;
+}
+
+// ========================
+// START A MATCH
+// ========================
+function startMatch(round, matchIdx) {
+  // First simulate other matches
+  simulateNonPlayerMatches(round);
+
+  currentMatchIdx = matchIdx;
+  const match = bracket[round][matchIdx];
+  const isTeam1 = match.team1.id === playerTeam.id;
+  const rival = isTeam1 ? match.team2 : match.team1;
+
+  playerScore = 0;
+  rivalScore = 0;
+  penaltyNum = 0;
+  playerResults = [];
+  rivalResults = [];
+
+  // Setup HUD
+  $('mh-flag1').innerHTML = flagSVG(playerTeam.id, 16);
+  $('mh-name1').textContent = playerTeam.name;
+  $('mh-flag2').innerHTML = flagSVG(rival.id, 16);
+  $('mh-name2').textContent = rival.name;
+  $('mh-score1').textContent = '0';
+  $('mh-score2').textContent = '0';
+  renderPenaltyDots();
+
+  // Show game screen
+  showGameScreen();
+
+  // Show match intro
+  $('intro-round').textContent = getRoundName(round);
+  $('intro-flag1').innerHTML = flagSVG(playerTeam.id, 48);
+  $('intro-name1').textContent = playerTeam.name;
+  $('intro-flag2').innerHTML = flagSVG(rival.id, 48);
+  $('intro-name2').textContent = rival.name;
+  $('match-intro').classList.add('show');
+
+  setTimeout(() => {
+    $('match-intro').classList.remove('show');
+    startPenalty();
+  }, 2000);
+}
+
+function getCurrentRival() {
+  const match = bracket[currentRound][currentMatchIdx];
+  const isTeam1 = match.team1.id === playerTeam.id;
+  return isTeam1 ? match.team2 : match.team1;
+}
+
+// ========================
+// PENALTY DOTS
+// ========================
+function renderPenaltyDots() {
+  const container = $('penalty-dots');
+  container.innerHTML = '';
+  for (let i = 0; i < PENALTIES_PER_MATCH; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'pen-dot';
+    if (playerResults[i] === 'scored') dot.classList.add('scored');
+    else if (playerResults[i] === 'missed') dot.classList.add('missed');
+    container.appendChild(dot);
+  }
+  const sep = document.createElement('div');
+  sep.className = 'pen-separator';
+  container.appendChild(sep);
+  for (let i = 0; i < PENALTIES_PER_MATCH; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'pen-dot';
+    if (rivalResults[i] === 'scored') dot.classList.add('rival-scored');
+    else if (rivalResults[i] === 'missed') dot.classList.add('rival-missed');
+    container.appendChild(dot);
+  }
+}
+
+// ========================
+// PENALTY FLOW
+// ========================
+function startPenalty() {
+  lockedH = null;
+  lockedV = null;
+  hLock.style.display = 'none';
+  vLock.style.display = 'none';
+  resetBall();
+  goalkeeper.className = 'idle';
+  goalkeeper.style.left = '';
+  goalkeeper.style.transform = 'translateX(-50%)';
+  penTransition('AIM_HORIZONTAL');
+}
+
+function penTransition(newState) {
+  matchState = newState;
+  answered = false;
+  clearTimeout(timerTimeout);
+  cancelAnimationFrame(animFrameId);
+
+  switch (newState) {
+    case 'AIM_HORIZONTAL':
+      phaseLabel.textContent = `Penalti ${penaltyNum + 1}/${PENALTIES_PER_MATCH} — Dirección`;
+      showQuestion();
+      startOscillation('horizontal');
+      startTimer();
+      break;
+    case 'AIM_VERTICAL':
+      phaseLabel.textContent = `Penalti ${penaltyNum + 1}/${PENALTIES_PER_MATCH} — Altura`;
+      showQuestion();
+      startOscillation('vertical');
+      startTimer();
+      break;
+    case 'SHOT_ANIMATION':
+      phaseLabel.textContent = '';
+      questionText.innerHTML = '&nbsp;';
+      btns.forEach(b => { b.textContent = ''; b.disabled = true; });
+      hIndicator.style.display = 'none';
+      vIndicator.style.display = 'none';
+      shootBall();
+      break;
+  }
+}
+
+// ========================
+// MATH GENERATOR
+// ========================
+function generateQuestion() {
+  const ops = ['+', '-', '×', '÷'];
+  const op = ops[randInt(0, 3)];
+  let a, b, result;
+  switch (op) {
+    case '+': a = randInt(1, 20); b = randInt(1, 20); result = a + b; break;
+    case '-': a = randInt(5, 30); b = randInt(1, a); result = a - b; break;
+    case '×': a = randInt(2, 10); b = randInt(2, 10); result = a * b; break;
+    case '÷': b = randInt(2, 10); result = randInt(1, 10); a = b * result; break;
+  }
+  const text = `${a} ${op} ${b} = ?`;
+  const options = new Set([result]);
+  let attempts = 0;
+  while (options.size < 3 && attempts < 50) {
+    const wrong = result + randInt(1, 5) * (Math.random() < 0.5 ? 1 : -1);
+    if (wrong > 0) options.add(wrong);
+    attempts++;
+  }
+  while (options.size < 3) options.add(result + options.size * 2 + 1);
+  return { text, correct: result, options: shuffle([...options]) };
+}
+
+function showQuestion() {
+  currentQuestion = generateQuestion();
+  questionText.textContent = currentQuestion.text;
+  btns.forEach((btn, i) => {
+    btn.textContent = currentQuestion.options[i];
+    btn.disabled = false;
+    btn.className = 'answer-btn';
+  });
+}
+
+// ========================
+// TIMER
+// ========================
+function startTimer() {
+  timerBar.style.transition = 'none';
+  timerBar.style.width = '100%';
+  timerBar.offsetHeight;
+  timerBar.style.transition = 'width 3s linear';
+  timerBar.style.width = '0%';
+  timerTimeout = setTimeout(() => { if (!answered) onTimeout(); }, 3000);
+}
+
+function stopTimer() {
+  clearTimeout(timerTimeout);
+  timerBar.style.transition = 'none';
+  timerBar.style.width = timerBar.getBoundingClientRect().width + 'px';
+}
+
+// ========================
+// OSCILLATION
+// ========================
+function startOscillation(axis) {
+  const indicator = axis === 'horizontal' ? hIndicator : vIndicator;
+  indicator.style.display = 'block';
+  animStart = performance.now();
+  const period = 800;
+  function animate(now) {
+    const pos = (Math.sin((now - animStart) * 2 * Math.PI / period) + 1) / 2;
+    if (axis === 'horizontal') {
+      indicator.style.left = (15 + pos * 70) + '%';
+    } else {
+      indicator.style.bottom = (38 + pos * 25) + '%';
+    }
+    animFrameId = requestAnimationFrame(animate);
+  }
+  animFrameId = requestAnimationFrame(animate);
+}
+
+function quantizePosition(axis) {
+  if (axis === 'horizontal') {
+    const norm = (parseFloat(hIndicator.style.left) - 15) / 70;
+    return norm < 0.33 ? 'left' : norm < 0.66 ? 'center' : 'right';
+  } else {
+    const norm = (parseFloat(vIndicator.style.bottom) - 38) / 25;
+    return norm < 0.33 ? 'low' : norm < 0.66 ? 'mid' : 'high';
+  }
+}
+
+function lockPosition(axis) {
+  if (axis === 'horizontal') {
+    lockedH = quantizePosition('horizontal');
+    cancelAnimationFrame(animFrameId);
+    hIndicator.style.display = 'none';
+    hLock.style.display = 'block';
+    hLock.style.left = hIndicator.style.left;
+  } else {
+    lockedV = quantizePosition('vertical');
+    cancelAnimationFrame(animFrameId);
+    vIndicator.style.display = 'none';
+    vLock.style.display = 'block';
+    vLock.style.bottom = vIndicator.style.bottom;
+  }
+}
+
+// ========================
+// ANSWER HANDLING
+// ========================
+function onAnswer(index) {
+  if (answered || matchState === 'SHOT_ANIMATION' || matchState === 'RESULT') return;
+  answered = true;
+  stopTimer();
+
+  const isCorrect = currentQuestion.options[index] === currentQuestion.correct;
+  btns.forEach((btn, i) => {
+    if (currentQuestion.options[i] === currentQuestion.correct) btn.classList.add('correct');
+    else if (i === index) btn.classList.add('wrong');
+    btn.disabled = true;
+  });
+
+  setTimeout(() => {
+    if (isCorrect) {
+      if (matchState === 'AIM_HORIZONTAL') {
+        lockPosition('horizontal');
+        penTransition('AIM_VERTICAL');
+      } else if (matchState === 'AIM_VERTICAL') {
+        lockPosition('vertical');
+        penTransition('SHOT_ANIMATION');
+      }
+    } else {
+      cancelAnimationFrame(animFrameId);
+      hIndicator.style.display = 'none';
+      vIndicator.style.display = 'none';
+      lockedH = null;
+      lockedV = null;
+      penTransition('SHOT_ANIMATION');
+    }
+  }, 500);
+}
+
+function onTimeout() {
+  answered = true;
+  btns.forEach((btn, i) => {
+    if (currentQuestion.options[i] === currentQuestion.correct) btn.classList.add('correct');
+    btn.disabled = true;
+  });
+  setTimeout(() => {
+    cancelAnimationFrame(animFrameId);
+    hIndicator.style.display = 'none';
+    vIndicator.style.display = 'none';
+    if (matchState === 'AIM_HORIZONTAL') { lockedH = null; lockedV = null; }
+    else { lockedV = null; }
+    penTransition('SHOT_ANIMATION');
+  }, 500);
+}
+
+btns.forEach((btn, i) => btn.addEventListener('click', () => onAnswer(i)));
+
+// ========================
+// BALL SHOOTING
+// ========================
+function resetBall() {
+  ball.style.transition = 'none';
+  ball.style.transform = 'translateX(-50%)';
+  ball.style.bottom = '8%';
+  ball.style.left = '50%';
+  ball.style.opacity = '1';
+}
+
+function shootBall() {
+  const isMiss = (lockedH === null || lockedV === null);
+  let targetX, targetY, targetScale;
+
+  if (isMiss) {
+    const wild = Math.random();
+    if (wild < 0.5) { targetX = randInt(-40, 140) + '%'; targetY = '80%'; }
+    else { targetX = (Math.random() < 0.5 ? '-10%' : '110%'); targetY = '55%'; }
+    targetScale = 0.3;
+  } else {
+    targetX = { left: '25%', center: '50%', right: '75%' }[lockedH];
+    targetY = { low: '40%', mid: '52%', high: '62%' }[lockedV];
+    targetScale = 0.35;
+  }
+
+  goalkeeper.classList.remove('idle');
+  const gkDive = ['left', 'center', 'right'][randInt(0, 2)];
+  goalkeeper.className = 'dive-' + gkDive;
+
+  requestAnimationFrame(() => {
+    ball.style.transition = 'all 0.6s ease-in';
+    ball.style.left = targetX;
+    ball.style.bottom = targetY;
+    ball.style.transform = `translateX(-50%) scale(${targetScale})`;
+  });
+
+  setTimeout(() => {
+    let type;
+    if (isMiss) {
+      type = 'miss';
+    } else if (gkDive === lockedH && lockedV !== 'high') {
+      type = 'save';
+    } else {
+      type = 'goal';
+    }
+    onPenaltyResult(type);
+  }, 700);
+}
+
+// ========================
+// PENALTY RESULT
+// ========================
+function onPenaltyResult(type) {
+  matchState = 'RESULT';
+  resultOverlay.classList.add('show');
+  resultText.className = type;
+
+  if (type === 'goal') {
+    resultText.textContent = '¡GOL!';
+    playerScore++;
+    playerResults.push('scored');
+  } else {
+    resultText.textContent = type === 'save' ? '¡PARADA!' : '¡FUERA!';
+    playerResults.push('missed');
+  }
+
+  // Rival shoots (random: ~55% chance to score)
+  const rivalScores = Math.random() < 0.55;
+  if (rivalScores) {
+    rivalScore++;
+    rivalResults.push('scored');
+  } else {
+    rivalResults.push('missed');
+  }
+
+  $('mh-score1').textContent = playerScore;
+  $('mh-score2').textContent = rivalScore;
+  renderPenaltyDots();
+  penaltyNum++;
+
+  setTimeout(() => {
+    resultOverlay.classList.remove('show');
+
+    if (penaltyNum >= PENALTIES_PER_MATCH) {
+      // Handle tie: sudden death
+      if (playerScore === rivalScore) {
+        // Extra penalty (sudden death)
+        startPenalty();
+        return;
+      }
+      endMatch();
+    } else {
+      // Check if match is already decided
+      const remaining = PENALTIES_PER_MATCH - penaltyNum;
+      const playerCanWin = playerScore + remaining > rivalScore;
+      const rivalCanWin = rivalScore + remaining > playerScore;
+      if (!rivalCanWin) {
+        endMatch(); // Player wins early
+      } else if (!playerCanWin) {
+        endMatch(); // Rival wins early
+      } else {
+        startPenalty();
+      }
+    }
+  }, 1500);
+}
+
+function endMatch() {
+  const match = bracket[currentRound][currentMatchIdx];
+  const isTeam1 = match.team1.id === playerTeam.id;
+
+  if (isTeam1) {
+    match.score1 = playerScore;
+    match.score2 = rivalScore;
+  } else {
+    match.score1 = rivalScore;
+    match.score2 = playerScore;
+  }
+
+  const playerWon = playerScore > rivalScore;
+  match.winner = playerWon
+    ? playerTeam.id
+    : getCurrentRival().id;
+  match.played = true;
+
+  // Show final result briefly
+  phaseLabel.textContent = playerWon ? '¡HAS GANADO!' : 'HAS PERDIDO';
+  questionText.textContent = `${playerScore} - ${rivalScore}`;
+  btns.forEach(b => { b.textContent = ''; b.disabled = true; });
+
+  setTimeout(() => {
+    if (!playerWon) {
+      // Eliminated
+      showScreen('bracket-screen');
+      renderBracket();
+      $('bracket-play-btn').textContent = 'VOLVER AL INICIO';
+      $('bracket-play-btn').onclick = () => showScreen('title-screen');
+    } else if (currentRound >= 3) {
+      // Won the final!
+      showScreen('bracket-screen');
+      renderBracket();
+    } else {
+      showScreen('bracket-screen');
+      renderBracket();
+    }
+  }, 2500);
+}
+
+// ========================
+// CHAMPION
+// ========================
+function showChampion() {
+  $('champion-flag').innerHTML = flagSVG(playerTeam.id, 80);
+  $('champion-name').textContent = playerTeam.name;
+  showScreen('champion-screen');
+}
+
+$('replay-btn').addEventListener('click', () => {
+  selectedTeamId = null;
+  bracket = [];
+  currentRound = 0;
+  showScreen('title-screen');
+});
+
+// ========================
+// INIT
+// ========================
+btns.forEach(b => b.disabled = true);
+</script>
+</body>
+</html>

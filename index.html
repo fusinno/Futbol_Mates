@@ -4,597 +4,664 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Mates Goal - Torneo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Barlow+Condensed:wght@500;700&family=Barlow:wght@600;800&display=swap" rel="stylesheet">
 <style>
-* { margin: 0; padding: 0; box-sizing: border-box; }
-body {
-  font-family: 'Segoe UI', Arial, sans-serif;
-  background: #1a1a2e;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 100dvh;
-  overflow: hidden;
-  touch-action: manipulation;
+/* === RESET & BASE === */
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --gold:#f0c040;
+  --gold-bright:#ffd866;
+  --dark:#0a0e1a;
+  --panel:#0d1528;
+  --card:#131d36;
+  --accent:#1e3a6e;
+  --green-field:#1a7a3a;
+  --green-dark:#145e2c;
+  --sky-top:#4a90c2;
+  --sky-bot:#78b8e0;
+  --text:#e8ecf4;
+  --text-dim:#7a8ba8;
+  --success:#2ecc71;
+  --danger:#e74c3c;
+  --radius:14px;
+  --shadow:0 4px 20px rgba(0,0,0,0.4);
+}
+body{
+  font-family:'Barlow',sans-serif;
+  background:var(--dark);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100dvh;
+  overflow:hidden;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
 }
 
-#game-container {
-  width: 100%;
-  max-width: 500px;
-  height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  position: relative;
-  overflow: hidden;
+#game-container{
+  width:100%;max-width:500px;height:100dvh;
+  display:flex;flex-direction:column;
+  position:relative;overflow:hidden;
+  background:var(--dark);
 }
 
-/* ===================== */
-/* === PANTALLA SCREENS */
-/* ===================== */
-.screen {
-  position: absolute;
-  top: 0; left: 0; right: 0; bottom: 0;
-  display: none;
-  flex-direction: column;
-  z-index: 100;
-  overflow-y: auto;
+/* ======================== */
+/* === SCREEN SYSTEM ====== */
+/* ======================== */
+.screen{
+  position:absolute;inset:0;
+  display:none;flex-direction:column;
+  z-index:100;overflow-y:auto;
+  opacity:0;
+  transition:opacity 0.4s ease;
 }
-.screen.active { display: flex; }
+.screen.active{display:flex;opacity:1;}
 
-/* === TITLE SCREEN === */
-#title-screen {
-  background: linear-gradient(135deg, #0f3460 0%, #1a1a2e 50%, #16213e 100%);
-  justify-content: center;
-  align-items: center;
-  gap: 16px;
+/* ======================== */
+/* === TITLE SCREEN ======= */
+/* ======================== */
+#title-screen{
+  background:
+    radial-gradient(ellipse at 50% 20%, rgba(240,192,64,0.08) 0%, transparent 60%),
+    linear-gradient(170deg, #0d1a30 0%, var(--dark) 40%, #0a1220 100%);
+  justify-content:center;align-items:center;gap:12px;
+  padding:40px 24px;
 }
-#title-screen h1 {
-  font-size: 2.8rem;
-  color: #FFD700;
-  text-shadow: 3px 3px 10px rgba(0,0,0,0.5);
-  text-align: center;
-}
-#title-screen p {
-  color: #87CEEB;
-  font-size: 1rem;
-  text-align: center;
-  padding: 0 20px;
-}
-.main-btn {
-  padding: 16px 48px;
-  font-size: 1.3rem;
-  font-weight: bold;
-  background: #FFD700;
-  color: #1a1a2e;
-  border: none;
-  border-radius: 30px;
-  cursor: pointer;
-  touch-action: manipulation;
-  transition: transform 0.15s;
-  margin-top: 10px;
-}
-.main-btn:active { transform: scale(0.95); }
-
-/* === TEAM SELECT === */
-#team-screen {
-  background: #1a1a2e;
-  padding: 16px;
-  gap: 12px;
-}
-#team-screen h2 {
-  color: #FFD700;
-  text-align: center;
-  font-size: 1.4rem;
-}
-#team-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  padding: 4px;
-  flex: 1;
-  align-content: start;
-}
-.team-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 10px 4px;
-  background: #16213e;
-  border: 3px solid #0f3460;
-  border-radius: 12px;
-  cursor: pointer;
-  transition: all 0.15s;
-  touch-action: manipulation;
-}
-.team-card:active { transform: scale(0.95); }
-.team-card.selected {
-  border-color: #FFD700;
-  background: #1e3a6e;
-  box-shadow: 0 0 12px rgba(255,215,0,0.3);
-}
-.team-flag { line-height: 0; }
-.team-name {
-  color: #fff;
-  font-size: 0.65rem;
-  font-weight: bold;
-  text-align: center;
-  line-height: 1.1;
-}
-#confirm-team {
-  padding: 14px;
-  font-size: 1.2rem;
-  font-weight: bold;
-  background: #FFD700;
-  color: #1a1a2e;
-  border: none;
-  border-radius: 16px;
-  cursor: pointer;
-  touch-action: manipulation;
-  transition: all 0.15s;
-  opacity: 0.4;
-  pointer-events: none;
-}
-#confirm-team.ready {
-  opacity: 1;
-  pointer-events: auto;
-}
-#confirm-team:active { transform: scale(0.97); }
-
-/* === BRACKET SCREEN === */
-#bracket-screen {
-  background: #1a1a2e;
-  padding: 10px;
-  gap: 8px;
-}
-#bracket-screen h2 {
-  color: #FFD700;
-  text-align: center;
-  font-size: 1.2rem;
-  flex-shrink: 0;
-}
-#round-label {
-  color: #87CEEB;
-  text-align: center;
-  font-size: 0.9rem;
-  flex-shrink: 0;
-}
-#bracket-container {
-  flex: 1;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 4px 0;
-}
-.bracket-match {
-  display: flex;
-  align-items: center;
-  background: #16213e;
-  border-radius: 10px;
-  padding: 6px 10px;
-  gap: 8px;
-  border: 2px solid #0f3460;
-  min-height: 48px;
-}
-.bracket-match.current-match {
-  border-color: #FFD700;
-  box-shadow: 0 0 10px rgba(255,215,0,0.2);
-}
-.bracket-match.played {
-  opacity: 0.7;
-}
-.bm-team {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex: 1;
-  min-width: 0;
-}
-.bm-team.winner { color: #00ff88; font-weight: bold; }
-.bm-team.loser { color: #666; }
-.bm-flag { line-height: 0; flex-shrink: 0; }
-.bm-name {
-  font-size: 0.75rem;
-  color: #fff;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.bm-team.winner .bm-name { color: #00ff88; }
-.bm-team.loser .bm-name { color: #666; }
-.bm-vs {
-  color: #FFD700;
-  font-weight: bold;
-  font-size: 0.75rem;
-  flex-shrink: 0;
-}
-.bm-score {
-  color: #fff;
-  font-weight: bold;
-  font-size: 0.9rem;
-  flex-shrink: 0;
-  min-width: 40px;
-  text-align: center;
-}
-#bracket-play-btn {
-  padding: 14px;
-  font-size: 1.2rem;
-  font-weight: bold;
-  background: #FFD700;
-  color: #1a1a2e;
-  border: none;
-  border-radius: 16px;
-  cursor: pointer;
-  touch-action: manipulation;
-  flex-shrink: 0;
-}
-#bracket-play-btn:active { transform: scale(0.97); }
-
-/* === MATCH INTRO === */
-#match-intro {
-  position: absolute;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background: rgba(0,0,0,0.85);
-  display: none;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 12px;
-  z-index: 60;
-}
-#match-intro.show { display: flex; }
-.intro-vs {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-.intro-team {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-.intro-flag { line-height: 0; }
-.intro-name { color: #fff; font-size: 1rem; font-weight: bold; }
-.intro-vs-text { color: #FFD700; font-size: 2rem; font-weight: bold; }
-.intro-round { color: #87CEEB; font-size: 1rem; margin-bottom: 8px; }
-
-/* === CHAMPION SCREEN === */
-#champion-screen {
-  background: linear-gradient(135deg, #0f3460, #1a1a2e);
-  justify-content: center;
-  align-items: center;
-  gap: 16px;
-}
-#champion-screen h1 {
-  color: #FFD700;
-  font-size: 2rem;
-  text-align: center;
-}
-#champion-flag { font-size: 5rem; }
-#champion-name { color: #fff; font-size: 1.6rem; font-weight: bold; }
-.trophy { font-size: 4rem; }
-
-/* ==================== */
-/* === GAME FIELD ===== */
-/* ==================== */
-#game-screen {
-  display: none;
-  flex-direction: column;
-  height: 100%;
-}
-#game-screen.active { display: flex; }
-
-#field-area {
-  flex: 1 1 55%;
-  background: linear-gradient(180deg, #87CEEB 0%, #87CEEB 35%, #2d8a4e 35%, #1a6b35 100%);
-  position: relative;
-  overflow: hidden;
-  min-height: 0;
-}
-#field-area::before {
-  content: '';
-  position: absolute;
-  bottom: 0; left: 10%;
-  width: 80%; height: 40%;
-  border: 2px solid rgba(255,255,255,0.2);
-  border-bottom: none;
+#title-screen::before{
+  content:'';position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 5 L35 20 L50 20 L38 30 L42 45 L30 36 L18 45 L22 30 L10 20 L25 20Z' fill='none' stroke='%23ffffff' stroke-width='0.3' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none;
 }
 
-/* === MATCH HUD (score header) === */
-#match-hud {
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  background: rgba(0,0,0,0.7);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 6px 12px;
-  gap: 10px;
-  z-index: 15;
+.title-ball{
+  font-size:3.5rem;
+  filter:drop-shadow(0 0 30px rgba(240,192,64,0.25));
+  animation:titleFloat 3s ease-in-out infinite;
+  position:relative;z-index:1;
 }
-.mh-team {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  flex: 1;
+@keyframes titleFloat{
+  0%,100%{transform:translateY(0) rotate(0deg)}
+  50%{transform:translateY(-10px) rotate(8deg)}
 }
-.mh-team:last-child { justify-content: flex-end; }
-.mh-flag { line-height: 0; flex-shrink: 0; }
-.mh-name { color: #fff; font-size: 0.7rem; font-weight: bold; }
-.mh-score {
-  color: #FFD700;
-  font-size: 1.4rem;
-  font-weight: bold;
-  min-width: 22px;
-  text-align: center;
+
+#title-screen h1{
+  font-family:'Russo One',sans-serif;
+  font-size:clamp(2.2rem,10vw,3.2rem);
+  background:linear-gradient(180deg,var(--gold-bright) 0%,var(--gold) 50%,#c8960a 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  letter-spacing:3px;
+  position:relative;z-index:1;
+  text-shadow:none;
+  filter:drop-shadow(0 3px 8px rgba(0,0,0,0.5));
 }
-.mh-vs { color: #aaa; font-size: 0.8rem; }
-#penalty-dots {
-  display: flex;
-  justify-content: center;
-  gap: 3px;
-  padding: 2px 0;
-  background: rgba(0,0,0,0.7);
-  position: absolute;
-  top: 36px;
-  left: 0; right: 0;
-  z-index: 15;
+#title-screen .subtitle{
+  color:var(--text-dim);
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:1.05rem;font-weight:500;
+  letter-spacing:3px;text-transform:uppercase;
+  position:relative;z-index:1;
 }
-.pen-dot {
-  width: 10px; height: 10px;
-  border-radius: 50%;
-  background: #333;
-  border: 1px solid #555;
+
+/* Difficulty */
+#difficulty-select{
+  display:flex;flex-direction:column;
+  align-items:center;gap:10px;
+  margin:16px 0;position:relative;z-index:1;
 }
-.pen-dot.scored { background: #00ff88; border-color: #00ff88; }
-.pen-dot.missed { background: #ff4444; border-color: #ff4444; }
-.pen-dot.rival-scored { background: #00ff88; border-color: #00ff88; }
-.pen-dot.rival-missed { background: #ff4444; border-color: #ff4444; }
-.pen-separator {
-  width: 2px;
-  background: #555;
-  margin: 0 3px;
+.diff-label{
+  color:var(--text-dim);font-size:0.75rem;
+  font-family:'Barlow Condensed',sans-serif;
+  font-weight:700;text-transform:uppercase;
+  letter-spacing:3px;
 }
+.diff-buttons{display:flex;gap:6px;}
+.diff-btn{
+  padding:10px 20px;
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:0.95rem;font-weight:700;
+  border:2px solid #1e2a44;border-radius:25px;
+  background:var(--card);color:var(--text-dim);
+  cursor:pointer;touch-action:manipulation;
+  transition:all 0.2s ease;
+  letter-spacing:1px;text-transform:uppercase;
+}
+.diff-btn.selected{
+  border-color:var(--gold);color:var(--gold);
+  background:rgba(240,192,64,0.1);
+  box-shadow:0 0 15px rgba(240,192,64,0.15),inset 0 0 15px rgba(240,192,64,0.05);
+}
+.diff-btn:active{transform:scale(0.95);}
+
+/* Main button (shared) */
+.main-btn{
+  padding:16px 52px;
+  font-family:'Russo One',sans-serif;
+  font-size:1.1rem;letter-spacing:2px;
+  background:linear-gradient(135deg,var(--gold-bright),var(--gold),#d4a020);
+  color:var(--dark);border:none;
+  border-radius:30px;cursor:pointer;
+  touch-action:manipulation;
+  box-shadow:0 4px 20px rgba(240,192,64,0.3),inset 0 1px 0 rgba(255,255,255,0.3);
+  transition:all 0.2s ease;
+  position:relative;z-index:1;
+}
+.main-btn:active{transform:scale(0.96);box-shadow:0 2px 10px rgba(240,192,64,0.3);}
+
+/* ======================== */
+/* === TEAM SELECT ======== */
+/* ======================== */
+#team-screen{
+  background:linear-gradient(180deg,#0d1528 0%,var(--dark) 100%);
+  padding:16px;gap:12px;
+}
+#team-screen h2{
+  font-family:'Russo One',sans-serif;
+  color:var(--gold);text-align:center;
+  font-size:1.2rem;letter-spacing:2px;
+  flex-shrink:0;
+}
+#team-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px;padding:2px;
+  flex:1;align-content:start;
+}
+.team-card{
+  display:flex;flex-direction:column;
+  align-items:center;gap:5px;
+  padding:12px 4px 10px;
+  background:var(--card);
+  border:2px solid #1a2540;
+  border-radius:var(--radius);
+  cursor:pointer;
+  transition:all 0.2s ease;
+  touch-action:manipulation;
+  position:relative;overflow:hidden;
+}
+.team-card::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(255,255,255,0.03) 0%,transparent 50%);
+  pointer-events:none;
+}
+.team-card:active{transform:scale(0.95);}
+.team-card.selected{
+  border-color:var(--gold);
+  background:rgba(240,192,64,0.08);
+  box-shadow:0 0 16px rgba(240,192,64,0.2);
+}
+.team-flag{line-height:0;}
+.team-name{
+  color:var(--text);
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:0.7rem;font-weight:700;
+  text-align:center;line-height:1.15;
+  letter-spacing:0.5px;text-transform:uppercase;
+}
+#confirm-team{
+  padding:14px;
+  font-family:'Russo One',sans-serif;
+  font-size:1rem;letter-spacing:2px;
+  background:linear-gradient(135deg,var(--gold-bright),var(--gold));
+  color:var(--dark);border:none;
+  border-radius:var(--radius);
+  cursor:pointer;touch-action:manipulation;
+  transition:all 0.2s ease;
+  opacity:0.3;pointer-events:none;
+  flex-shrink:0;
+}
+#confirm-team.ready{
+  opacity:1;pointer-events:auto;
+  box-shadow:0 4px 16px rgba(240,192,64,0.25);
+}
+#confirm-team:active{transform:scale(0.97);}
+
+/* ======================== */
+/* === BRACKET SCREEN ===== */
+/* ======================== */
+#bracket-screen{
+  background:linear-gradient(180deg,#0d1528 0%,var(--dark) 100%);
+  padding:12px;gap:8px;
+}
+#bracket-screen h2{
+  font-family:'Russo One',sans-serif;
+  color:var(--gold);text-align:center;
+  font-size:1.1rem;letter-spacing:2px;
+  flex-shrink:0;
+}
+#round-label{
+  font-family:'Barlow Condensed',sans-serif;
+  color:var(--text-dim);text-align:center;
+  font-size:0.85rem;font-weight:500;
+  letter-spacing:2px;text-transform:uppercase;
+  flex-shrink:0;
+}
+#bracket-container{
+  flex:1;overflow-y:auto;
+  display:flex;flex-direction:column;
+  gap:6px;padding:4px 0;
+}
+.bracket-match{
+  display:flex;align-items:center;
+  background:var(--card);
+  border-radius:12px;
+  padding:8px 12px;gap:8px;
+  border:2px solid #1a2540;
+  min-height:50px;
+  transition:all 0.3s ease;
+}
+.bracket-match.current-match{
+  border-color:var(--gold);
+  background:rgba(240,192,64,0.06);
+  box-shadow:0 0 15px rgba(240,192,64,0.12);
+}
+.bracket-match.played{opacity:0.6;}
+.bm-team{
+  display:flex;align-items:center;
+  gap:6px;flex:1;min-width:0;
+}
+.bm-team.winner{color:var(--success);}
+.bm-team.loser{color:#444;}
+.bm-flag{line-height:0;flex-shrink:0;}
+.bm-name{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:0.8rem;font-weight:700;
+  color:var(--text);white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;
+  text-transform:uppercase;letter-spacing:0.5px;
+}
+.bm-team.winner .bm-name{color:var(--success);}
+.bm-team.loser .bm-name{color:#444;}
+.bm-vs{color:var(--text-dim);font-weight:700;font-size:0.7rem;flex-shrink:0;}
+.bm-score{
+  font-family:'Russo One',sans-serif;
+  color:var(--text);font-size:0.95rem;
+  flex-shrink:0;min-width:44px;text-align:center;
+  letter-spacing:1px;
+}
+#bracket-play-btn{
+  padding:14px;
+  font-family:'Russo One',sans-serif;
+  font-size:1rem;letter-spacing:2px;
+  background:linear-gradient(135deg,var(--gold-bright),var(--gold));
+  color:var(--dark);border:none;
+  border-radius:var(--radius);
+  cursor:pointer;touch-action:manipulation;
+  flex-shrink:0;
+  box-shadow:0 4px 16px rgba(240,192,64,0.25);
+  transition:all 0.2s ease;
+}
+#bracket-play-btn:active{transform:scale(0.97);}
+
+/* ======================== */
+/* === MATCH INTRO ======== */
+/* ======================== */
+#match-intro{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse at center,rgba(10,14,26,0.92),rgba(10,14,26,0.98));
+  display:none;flex-direction:column;
+  justify-content:center;align-items:center;
+  gap:16px;z-index:60;
+}
+#match-intro.show{display:flex;}
+.intro-vs{display:flex;align-items:center;gap:24px;}
+.intro-team{
+  display:flex;flex-direction:column;
+  align-items:center;gap:6px;
+}
+.intro-flag{line-height:0;filter:drop-shadow(0 2px 8px rgba(0,0,0,0.4));}
+.intro-name{
+  font-family:'Barlow Condensed',sans-serif;
+  color:var(--text);font-size:0.95rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:2px;
+}
+.intro-vs-text{
+  font-family:'Russo One',sans-serif;
+  color:var(--gold);font-size:2.2rem;
+  text-shadow:0 0 20px rgba(240,192,64,0.3);
+}
+.intro-round{
+  font-family:'Barlow Condensed',sans-serif;
+  color:var(--text-dim);font-size:0.9rem;
+  letter-spacing:3px;text-transform:uppercase;
+  margin-bottom:4px;
+}
+
+/* ======================== */
+/* === CHAMPION =========== */
+/* ======================== */
+#champion-screen{
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(240,192,64,0.12) 0%, transparent 55%),
+    linear-gradient(170deg,#0d1a30,var(--dark));
+  justify-content:center;align-items:center;gap:16px;
+  padding:40px 24px;
+}
+#champion-screen h1{
+  font-family:'Russo One',sans-serif;
+  font-size:2rem;letter-spacing:3px;
+  background:linear-gradient(180deg,var(--gold-bright),var(--gold),#c8960a);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  filter:drop-shadow(0 3px 8px rgba(0,0,0,0.5));
+}
+#champion-flag{
+  filter:drop-shadow(0 4px 16px rgba(0,0,0,0.4));
+}
+#champion-name{
+  font-family:'Barlow Condensed',sans-serif;
+  color:var(--text);font-size:1.4rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:4px;
+}
+.trophy{
+  font-size:4rem;
+  animation:trophyGlow 2s ease-in-out infinite alternate;
+  filter:drop-shadow(0 0 20px rgba(240,192,64,0.4));
+}
+@keyframes trophyGlow{
+  0%{transform:scale(1);filter:drop-shadow(0 0 20px rgba(240,192,64,0.3))}
+  100%{transform:scale(1.08);filter:drop-shadow(0 0 35px rgba(240,192,64,0.6))}
+}
+
+/* ======================== */
+/* === GAME FIELD ========= */
+/* ======================== */
+#game-screen{
+  display:none;flex-direction:column;height:100%;
+}
+#game-screen.active{display:flex;}
+
+#field-area{
+  flex:1 1 55%;
+  background:
+    linear-gradient(180deg,
+      var(--sky-top) 0%,var(--sky-bot) 26%,
+      var(--green-field) 26%,var(--green-field) 28%,
+      var(--green-dark) 100%);
+  position:relative;overflow:hidden;min-height:200px;
+}
+/* Stadium grass texture */
+#field-area::before{
+  content:'';position:absolute;
+  bottom:0;left:8%;width:84%;height:42%;
+  border:2px solid rgba(255,255,255,0.15);
+  border-bottom:none;
+  border-radius:2px 2px 0 0;
+}
+/* Grass stripes */
+#field-area::after{
+  content:'';position:absolute;
+  bottom:0;left:0;right:0;height:74%;
+  background:repeating-linear-gradient(
+    90deg,
+    transparent 0px,transparent 30px,
+    rgba(255,255,255,0.018) 30px,rgba(255,255,255,0.018) 60px
+  );
+  pointer-events:none;
+}
+
+/* === MATCH HUD === */
+#match-hud{
+  position:absolute;top:0;left:0;right:0;
+  background:linear-gradient(180deg,rgba(10,14,26,0.85),rgba(10,14,26,0.7));
+  display:flex;justify-content:center;align-items:center;
+  padding:6px 12px;gap:8px;z-index:15;
+  backdrop-filter:blur(4px);
+  border-bottom:1px solid rgba(255,255,255,0.06);
+}
+.mh-team{display:flex;align-items:center;gap:5px;flex:1;}
+.mh-team:last-child{justify-content:flex-end;}
+.mh-flag{line-height:0;flex-shrink:0;}
+.mh-name{
+  font-family:'Barlow Condensed',sans-serif;
+  color:var(--text);font-size:0.7rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:1px;
+}
+.mh-score{
+  font-family:'Russo One',sans-serif;
+  color:var(--gold);font-size:1.5rem;
+  min-width:24px;text-align:center;
+}
+.mh-vs{
+  font-family:'Barlow Condensed',sans-serif;
+  color:var(--text-dim);font-size:0.75rem;font-weight:700;
+}
+
+/* Penalty dots */
+#penalty-dots{
+  display:flex;justify-content:center;gap:4px;
+  padding:3px 0;
+  background:linear-gradient(180deg,rgba(10,14,26,0.7),rgba(10,14,26,0.5));
+  position:absolute;top:36px;left:0;right:0;z-index:15;
+  backdrop-filter:blur(4px);
+}
+.pen-dot{
+  width:10px;height:10px;border-radius:50%;
+  background:#1a2540;border:1.5px solid #2a3a5a;
+  transition:all 0.3s ease;
+}
+.pen-dot.scored{background:var(--success);border-color:var(--success);box-shadow:0 0 6px rgba(46,204,113,0.4);}
+.pen-dot.missed{background:var(--danger);border-color:var(--danger);box-shadow:0 0 6px rgba(231,76,60,0.4);}
+.pen-dot.rival-scored{background:var(--success);border-color:var(--success);box-shadow:0 0 6px rgba(46,204,113,0.4);}
+.pen-dot.rival-missed{background:var(--danger);border-color:var(--danger);box-shadow:0 0 6px rgba(231,76,60,0.4);}
+.pen-separator{width:1.5px;background:#2a3a5a;margin:0 4px;border-radius:1px;}
 
 /* === PORTERIA === */
-#goal {
-  position: absolute;
-  top: 28%; left: 15%;
-  width: 70%; height: 35%;
-  border: 6px solid #fff;
-  border-bottom: none;
-  border-radius: 4px 4px 0 0;
-  background: rgba(0,0,0,0.15);
+#goal{
+  position:absolute;top:30%;left:12%;
+  width:76%;height:30%;
+  border:6px solid #e8e8e8;border-bottom:none;
+  border-radius:4px 4px 0 0;
+  background:rgba(0,0,0,0.18);
+  box-shadow:0 0 20px rgba(0,0,0,0.2),inset 0 0 15px rgba(0,0,0,0.1);
 }
-#goal::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0;
-  width: 100%; height: 100%;
+#goal::before{
+  content:'';position:absolute;inset:0;
   background:
-    repeating-linear-gradient(90deg, transparent, transparent 18px, rgba(255,255,255,0.12) 18px, rgba(255,255,255,0.12) 20px),
-    repeating-linear-gradient(0deg, transparent, transparent 18px, rgba(255,255,255,0.12) 18px, rgba(255,255,255,0.12) 20px);
+    repeating-linear-gradient(90deg,transparent,transparent 16px,rgba(255,255,255,0.08) 16px,rgba(255,255,255,0.08) 17.5px),
+    repeating-linear-gradient(0deg,transparent,transparent 16px,rgba(255,255,255,0.08) 16px,rgba(255,255,255,0.08) 17.5px);
 }
-#goal::after {
-  content: '';
-  position: absolute;
-  bottom: 0; left: -3px; right: -3px;
-  height: 6px; background: #fff;
-  border-radius: 0 0 3px 3px;
+#goal::after{
+  content:'';position:absolute;
+  bottom:0;left:-4px;right:-4px;
+  height:7px;background:#e8e8e8;
+  border-radius:0 0 3px 3px;
+  box-shadow:0 2px 6px rgba(0,0,0,0.2);
 }
 
 /* === PORTERO === */
-#goalkeeper {
-  position: absolute;
-  top: 30%; left: 50%;
-  transform: translateX(-50%);
-  width: 18%; height: 34%;
-  z-index: 5;
-  transition: left 0.2s ease-out, transform 0.2s ease-out;
+#goalkeeper{
+  position:absolute;top:30%;left:50%;
+  transform:translateX(-50%);
+  width:18%;height:34%;z-index:5;
+  transition:left 0.2s ease-out,transform 0.2s ease-out;
 }
-.gk-svg {
-  width: 100%; height: 100%;
-  filter: drop-shadow(2px 3px 2px rgba(0,0,0,0.3));
+.gk-svg{
+  width:100%;height:100%;
+  filter:drop-shadow(2px 4px 3px rgba(0,0,0,0.35));
 }
-/* Brazos SVG animables */
-.gk-arm-l, .gk-arm-r {
-  transition: transform 0.25s ease-out;
-}
-.gk-arm-l { transform-origin: 26px 59px; }
-.gk-arm-r { transform-origin: 74px 59px; }
+.gk-arm-l,.gk-arm-r{transition:transform 0.25s ease-out;}
+.gk-arm-l{transform-origin:24px 60px;}
+.gk-arm-r{transform-origin:76px 60px;}
 
-/* === IDLE === */
-#goalkeeper.idle {
-  animation: gkSway 1.2s ease-in-out infinite;
+#goalkeeper.idle{animation:gkSway 1.8s ease-in-out infinite;}
+@keyframes gkSway{
+  0%{left:38%}25%{left:55%}50%{left:42%}75%{left:58%}100%{left:38%}
 }
-@keyframes gkSway {
-  0% { left: 38%; } 25% { left: 55%; }
-  50% { left: 42%; } 75% { left: 58%; }
-  100% { left: 38%; }
+#goalkeeper.idle .gk-svg{animation:gkBounce 0.8s ease-in-out infinite;}
+@keyframes gkBounce{
+  0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}
 }
-#goalkeeper.idle .gk-svg {
-  animation: gkBounce 0.6s ease-in-out infinite;
-}
-@keyframes gkBounce {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-3px); }
-}
-#goalkeeper.idle .gk-arm-l {
-  animation: armL 1.2s ease-in-out infinite;
-}
-#goalkeeper.idle .gk-arm-r {
-  animation: armR 1.2s ease-in-out infinite;
-}
-@keyframes armL {
-  0%, 100% { transform: rotate(8deg); }
-  50% { transform: rotate(-8deg); }
-}
-@keyframes armR {
-  0%, 100% { transform: rotate(-8deg); }
-  50% { transform: rotate(8deg); }
-}
+#goalkeeper.idle .gk-arm-l{animation:armL 1.8s ease-in-out infinite;}
+#goalkeeper.idle .gk-arm-r{animation:armR 1.8s ease-in-out infinite;}
+@keyframes armL{0%,100%{transform:rotate(8deg)}50%{transform:rotate(-8deg)}}
+@keyframes armR{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
 
-/* === DIVES === */
-#goalkeeper.dive-left {
-  left: 18% !important; animation: none !important;
-  transform: translateX(-50%) rotate(-30deg) !important;
-  transition: left 0.25s ease-out, transform 0.25s ease-out !important;
-}
-#goalkeeper.dive-left .gk-svg { animation: none !important; }
-#goalkeeper.dive-left .gk-arm-l { transform: rotate(-70deg) !important; animation: none !important; }
-#goalkeeper.dive-left .gk-arm-r { transform: rotate(-50deg) !important; animation: none !important; }
+#goalkeeper.dive-left{left:18%!important;animation:none!important;transform:translateX(-50%) rotate(-30deg)!important;transition:left .25s ease-out,transform .25s ease-out!important;}
+#goalkeeper.dive-left .gk-svg{animation:none!important}
+#goalkeeper.dive-left .gk-arm-l{transform:rotate(-70deg)!important;animation:none!important}
+#goalkeeper.dive-left .gk-arm-r{transform:rotate(-50deg)!important;animation:none!important}
 
-#goalkeeper.dive-center {
-  left: 50% !important; animation: none !important;
-  transform: translateX(-50%) translateY(-10px) !important;
-  transition: left 0.2s ease-out, transform 0.2s ease-out !important;
-}
-#goalkeeper.dive-center .gk-svg { animation: none !important; }
-#goalkeeper.dive-center .gk-arm-l { transform: rotate(-55deg) !important; animation: none !important; }
-#goalkeeper.dive-center .gk-arm-r { transform: rotate(55deg) !important; animation: none !important; }
+#goalkeeper.dive-center{left:50%!important;animation:none!important;transform:translateX(-50%) translateY(-10px)!important;transition:left .2s ease-out,transform .2s ease-out!important;}
+#goalkeeper.dive-center .gk-svg{animation:none!important}
+#goalkeeper.dive-center .gk-arm-l{transform:rotate(-55deg)!important;animation:none!important}
+#goalkeeper.dive-center .gk-arm-r{transform:rotate(55deg)!important;animation:none!important}
 
-#goalkeeper.dive-right {
-  left: 82% !important; animation: none !important;
-  transform: translateX(-50%) rotate(30deg) !important;
-  transition: left 0.25s ease-out, transform 0.25s ease-out !important;
-}
-#goalkeeper.dive-right .gk-svg { animation: none !important; }
-#goalkeeper.dive-right .gk-arm-l { transform: rotate(50deg) !important; animation: none !important; }
-#goalkeeper.dive-right .gk-arm-r { transform: rotate(70deg) !important; animation: none !important; }
+#goalkeeper.dive-right{left:82%!important;animation:none!important;transform:translateX(-50%) rotate(30deg)!important;transition:left .25s ease-out,transform .25s ease-out!important;}
+#goalkeeper.dive-right .gk-svg{animation:none!important}
+#goalkeeper.dive-right .gk-arm-l{transform:rotate(50deg)!important;animation:none!important}
+#goalkeeper.dive-right .gk-arm-r{transform:rotate(70deg)!important;animation:none!important}
 
-/* === INDICADORES === */
-#horizontal-indicator {
-  position: absolute;
-  bottom: 22%; left: 50%;
-  width: 0; height: 0;
-  border-left: 10px solid transparent;
-  border-right: 10px solid transparent;
-  border-bottom: 16px solid #ff4444;
-  z-index: 10; transform: translateX(-50%);
-  display: none;
-  filter: drop-shadow(0 0 4px rgba(255,68,68,0.6));
+/* === INDICATORS === */
+#horizontal-indicator{
+  position:absolute;bottom:22%;left:50%;
+  width:0;height:0;
+  border-left:11px solid transparent;border-right:11px solid transparent;
+  border-bottom:18px solid var(--danger);
+  z-index:10;transform:translateX(-50%);display:none;
+  filter:drop-shadow(0 0 8px rgba(231,76,60,0.5));
+  animation:indicatorPulse 0.6s ease-in-out infinite alternate;
 }
-#vertical-indicator {
-  position: absolute;
-  right: 12%; bottom: 50%;
-  width: 0; height: 0;
-  border-top: 10px solid transparent;
-  border-bottom: 10px solid transparent;
-  border-right: 16px solid #44aaff;
-  z-index: 10; display: none;
-  filter: drop-shadow(0 0 4px rgba(68,170,255,0.6));
+#vertical-indicator{
+  position:absolute;right:12%;bottom:50%;
+  width:0;height:0;
+  border-top:11px solid transparent;border-bottom:11px solid transparent;
+  border-right:18px solid #3498db;
+  z-index:10;display:none;
+  filter:drop-shadow(0 0 8px rgba(52,152,219,0.5));
+  animation:indicatorPulse 0.6s ease-in-out infinite alternate;
+}
+@keyframes indicatorPulse{
+  0%{opacity:0.7}100%{opacity:1}
 }
 
-/* === BALON === */
-#ball {
-  position: absolute;
-  bottom: 8%; left: 50%;
-  transform: translateX(-50%);
-  width: 10%; aspect-ratio: 1;
-  z-index: 8;
-  transition: all 0.6s ease-in;
-  filter: drop-shadow(2px 3px 3px rgba(0,0,0,0.4));
+/* === BALL === */
+#ball{
+  position:absolute;bottom:6%;left:50%;
+  transform:translateX(-50%);
+  z-index:8;
+  transition:all 0.6s ease-in;
+  font-size:clamp(32px,10vw,48px);
+  line-height:1;
+  filter:drop-shadow(2px 5px 6px rgba(0,0,0,0.5));
 }
 
-.lock-marker { position: absolute; z-index: 9; display: none; }
-#h-lock {
-  bottom: 22%;
-  border-left: 8px solid transparent;
-  border-right: 8px solid transparent;
-  border-bottom: 12px solid #00ff88;
-  transform: translateX(-50%);
-  filter: drop-shadow(0 0 4px rgba(0,255,136,0.6));
+/* Lock markers */
+.lock-marker{position:absolute;z-index:9;display:none;}
+#h-lock{
+  bottom:22%;
+  border-left:9px solid transparent;border-right:9px solid transparent;
+  border-bottom:14px solid var(--success);
+  transform:translateX(-50%);
+  filter:drop-shadow(0 0 8px rgba(46,204,113,0.5));
 }
-#v-lock {
-  right: 12%;
-  border-top: 8px solid transparent;
-  border-bottom: 8px solid transparent;
-  border-right: 12px solid #00ff88;
-  filter: drop-shadow(0 0 4px rgba(0,255,136,0.6));
+#v-lock{
+  right:12%;
+  border-top:9px solid transparent;border-bottom:9px solid transparent;
+  border-right:14px solid var(--success);
+  filter:drop-shadow(0 0 8px rgba(46,204,113,0.5));
 }
 
-/* === QUESTION AREA === */
-#question-area {
-  flex: 0 0 auto;
-  background: #0f3460;
-  padding: 12px 16px 20px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
+/* ======================== */
+/* === QUESTION AREA ====== */
+/* ======================== */
+#question-area{
+  flex:0 0 auto;
+  background:linear-gradient(180deg,var(--panel),var(--dark));
+  padding:14px 16px 22px;
+  display:flex;flex-direction:column;
+  align-items:center;gap:10px;
+  border-top:1px solid rgba(255,255,255,0.04);
 }
-#phase-label {
-  color: #87CEEB;
-  font-size: 0.85rem;
-  font-weight: bold;
-  text-transform: uppercase;
-  letter-spacing: 1px;
+#phase-label{
+  font-family:'Barlow Condensed',sans-serif;
+  color:var(--text-dim);font-size:0.8rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:3px;
 }
-#timer-bar-container {
-  width: 100%; height: 8px;
-  background: #1a1a2e;
-  border-radius: 4px;
-  overflow: hidden;
+#timer-bar-container{
+  width:100%;height:6px;
+  background:var(--card);
+  border-radius:3px;overflow:hidden;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,0.3);
 }
-#timer-bar {
-  width: 100%; height: 100%;
-  background: linear-gradient(90deg, #ff4444, #FFD700, #00ff88);
-  border-radius: 4px;
-  transition: width 3s linear;
+#timer-bar{
+  width:100%;height:100%;
+  background:linear-gradient(90deg,var(--danger),#f39c12,var(--success));
+  border-radius:3px;
+  transition:width 3s linear;
 }
-#question-text {
-  color: #fff;
-  font-size: 1.8rem;
-  font-weight: bold;
-  min-height: 2.2rem;
+#question-text{
+  font-family:'Russo One',sans-serif;
+  color:var(--text);font-size:1.8rem;
+  min-height:2.2rem;letter-spacing:2px;
 }
-#answers {
-  display: flex;
-  gap: 12px; width: 100%;
-  justify-content: center;
+#answers{
+  display:flex;gap:10px;width:100%;
+  justify-content:center;
 }
-.answer-btn {
-  flex: 1; max-width: 120px;
-  padding: 14px 8px;
-  font-size: 1.3rem; font-weight: bold;
-  border: 3px solid #fff;
-  border-radius: 12px;
-  background: #16213e; color: #fff;
-  cursor: pointer;
-  touch-action: manipulation;
-  transition: all 0.15s;
-  min-height: 52px;
+.answer-btn{
+  flex:1;max-width:110px;
+  padding:14px 6px;
+  font-family:'Barlow',sans-serif;
+  font-size:1.3rem;font-weight:800;
+  border:2px solid #2a3a5a;
+  border-radius:12px;
+  background:var(--card);color:var(--text);
+  cursor:pointer;touch-action:manipulation;
+  transition:all 0.15s ease;
+  min-height:54px;
+  box-shadow:0 2px 8px rgba(0,0,0,0.2);
+  position:relative;overflow:hidden;
 }
-.answer-btn:active { transform: scale(0.95); }
-.answer-btn.correct { background: #00cc66 !important; border-color: #00ff88 !important; }
-.answer-btn.wrong { background: #cc3333 !important; border-color: #ff4444 !important; }
+.answer-btn::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(255,255,255,0.04) 0%,transparent 50%);
+  pointer-events:none;
+}
+.answer-btn:active{transform:scale(0.94);box-shadow:0 1px 4px rgba(0,0,0,0.3);}
+.answer-btn.correct{
+  background:var(--success)!important;border-color:var(--success)!important;
+  color:#fff!important;box-shadow:0 0 16px rgba(46,204,113,0.4)!important;
+}
+.answer-btn.wrong{
+  background:var(--danger)!important;border-color:var(--danger)!important;
+  color:#fff!important;box-shadow:0 0 16px rgba(231,76,60,0.4)!important;
+}
 
-/* === RESULT OVERLAY === */
-#result-overlay {
-  position: absolute;
-  top: 0; left: 0; right: 0; bottom: 0;
-  display: none;
-  justify-content: center;
-  align-items: center;
-  z-index: 40;
-  pointer-events: none;
+/* ======================== */
+/* === RESULT OVERLAY ===== */
+/* ======================== */
+#result-overlay{
+  position:absolute;inset:0;display:none;
+  justify-content:center;align-items:center;
+  z-index:40;pointer-events:none;
+  background:radial-gradient(ellipse,rgba(0,0,0,0.3),transparent);
 }
-#result-overlay.show { display: flex; }
-#result-text {
-  font-size: 3.5rem;
-  font-weight: bold;
-  text-shadow: 3px 3px 10px rgba(0,0,0,0.6);
-  animation: resultPop 0.4s ease-out;
+#result-overlay.show{display:flex;}
+#result-text{
+  font-family:'Russo One',sans-serif;
+  font-size:clamp(2.5rem,12vw,4rem);
+  letter-spacing:4px;
+  animation:resultPop 0.4s cubic-bezier(0.34,1.56,0.64,1);
 }
-@keyframes resultPop {
-  0% { transform: scale(0); opacity: 0; }
-  60% { transform: scale(1.3); }
-  100% { transform: scale(1); opacity: 1; }
+@keyframes resultPop{
+  0%{transform:scale(0);opacity:0}
+  60%{transform:scale(1.2)}
+  100%{transform:scale(1);opacity:1}
 }
-#result-text.goal { color: #00ff88; }
-#result-text.save { color: #FFD700; }
-#result-text.miss { color: #ff4444; }
+#result-text.goal{
+  color:var(--success);
+  text-shadow:0 0 30px rgba(46,204,113,0.5),0 4px 12px rgba(0,0,0,0.4);
+}
+#result-text.save{
+  color:var(--gold);
+  text-shadow:0 0 30px rgba(240,192,64,0.5),0 4px 12px rgba(0,0,0,0.4);
+}
+#result-text.miss{
+  color:var(--danger);
+  text-shadow:0 0 30px rgba(231,76,60,0.5),0 4px 12px rgba(0,0,0,0.4);
+}
 </style>
 </head>
 <body>
@@ -602,14 +669,23 @@ body {
 
   <!-- TITLE SCREEN -->
   <div id="title-screen" class="screen active">
+    <div class="title-ball">&#9917;</div>
     <h1>MATES GOAL</h1>
-    <p>Resuelve operaciones y gana el torneo</p>
+    <p class="subtitle">Resuelve &middot; Apunta &middot; Marca</p>
+    <div id="difficulty-select">
+      <span class="diff-label">Dificultad</span>
+      <div class="diff-buttons">
+        <button class="diff-btn selected" data-diff="easy">F&aacute;cil</button>
+        <button class="diff-btn" data-diff="medium">Medio</button>
+        <button class="diff-btn" data-diff="hard">Dif&iacute;cil</button>
+      </div>
+    </div>
     <button class="main-btn" id="start-btn">JUGAR TORNEO</button>
   </div>
 
   <!-- TEAM SELECT -->
   <div id="team-screen" class="screen">
-    <h2>Elige tu equipo</h2>
+    <h2>ELIGE TU EQUIPO</h2>
     <div id="team-grid"></div>
     <button id="confirm-team">CONFIRMAR EQUIPO</button>
   </div>
@@ -631,7 +707,7 @@ body {
           <span class="mh-name" id="mh-name1"></span>
         </div>
         <span class="mh-score" id="mh-score1">0</span>
-        <span class="mh-vs">-</span>
+        <span class="mh-vs">&ndash;</span>
         <span class="mh-score" id="mh-score2">0</span>
         <div class="mh-team">
           <span class="mh-name" id="mh-name2"></span>
@@ -640,130 +716,134 @@ body {
       </div>
       <div id="penalty-dots"></div>
       <div id="goal"></div>
-      <div id="goalkeeper" class="idle"><svg class="gk-svg" viewBox="0 0 100 150" xmlns="http://www.w3.org/2000/svg">
+      <div id="goalkeeper" class="idle"><svg class="gk-svg" viewBox="0 0 100 155" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="shirtGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="rgba(255,255,255,0.15)"/>
-            <stop offset="100%" stop-color="rgba(0,0,0,0.12)"/>
-          </linearGradient>
-          <radialGradient id="skinGrad" cx="45%" cy="38%" r="55%">
-            <stop offset="0%" stop-color="#fdd5c0"/>
-            <stop offset="100%" stop-color="#e8a88a"/>
+          <radialGradient id="skinG" cx="45%" cy="35%" r="55%">
+            <stop offset="0%" stop-color="#ffddcc"/><stop offset="100%" stop-color="#f0b090"/>
           </radialGradient>
         </defs>
-        <!-- Sombra suelo -->
-        <ellipse cx="50" cy="148" rx="26" ry="4" fill="rgba(0,0,0,0.22)"/>
-        <!-- Pierna izq: media + bota -->
-        <rect x="31" y="108" width="13" height="26" rx="5" fill="#00aa44"/>
-        <rect x="31" y="127" width="13" height="9" rx="3" fill="#1a1a1a"/>
-        <path d="M29,135 Q30,140 37,140 L45,140 Q46,138 44,136 L29,136Z" fill="#111"/>
-        <!-- Pierna der: media + bota -->
-        <rect x="56" y="108" width="13" height="26" rx="5" fill="#00aa44"/>
-        <rect x="56" y="127" width="13" height="9" rx="3" fill="#1a1a1a"/>
-        <path d="M71,135 Q70,140 63,140 L55,140 Q54,138 56,136 L71,136Z" fill="#111"/>
-        <!-- Pantalón -->
-        <path d="M28,95 Q28,92 32,92 L68,92 Q72,92 72,95 L72,112 Q65,114 50,114 Q35,114 28,112Z" fill="#111"/>
-        <!-- Camiseta -->
-        <path d="M24,52 Q22,50 24,48 L38,48 Q42,44 50,44 Q58,44 62,48 L76,48 Q78,50 76,52 L76,97 Q68,100 50,100 Q32,100 24,97Z" fill="#00cc44"/>
-        <path d="M24,52 Q22,50 24,48 L38,48 Q42,44 50,44 Q58,44 62,48 L76,48 Q78,50 76,52 L76,97 Q68,100 50,100 Q32,100 24,97Z" fill="url(#shirtGrad)"/>
-        <!-- Cuello V -->
-        <path d="M42,48 L50,56 L58,48" fill="none" stroke="#009933" stroke-width="3" stroke-linejoin="round"/>
-        <!-- Número -->
-        <text x="50" y="84" text-anchor="middle" font-size="20" font-weight="bold" font-family="Arial" fill="#fff" opacity="0.85">1</text>
-        <!-- Brazo izquierdo -->
+        <!-- Ground shadow -->
+        <ellipse cx="50" cy="152" rx="30" ry="5" fill="rgba(0,0,0,0.3)"/>
+
+        <!-- === BOOTS === -->
+        <path d="M28,138 Q29,145 36,145 L46,145 Q48,143 46,141 L28,141Z" fill="#222" stroke="#111" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M72,138 Q71,145 64,145 L54,145 Q52,143 54,141 L72,141Z" fill="#222" stroke="#111" stroke-width="2" stroke-linejoin="round"/>
+        <line x1="32" y1="142" x2="42" y2="142" stroke="#444" stroke-width="1" stroke-linecap="round"/>
+        <line x1="58" y1="142" x2="68" y2="142" stroke="#444" stroke-width="1" stroke-linecap="round"/>
+
+        <!-- === SOCKS === -->
+        <rect x="31" y="115" width="14" height="26" rx="5" fill="#00cc44" stroke="#111" stroke-width="2"/>
+        <rect x="55" y="115" width="14" height="26" rx="5" fill="#00cc44" stroke="#111" stroke-width="2"/>
+        <rect x="31" y="128" width="14" height="3" rx="1" fill="#fff" opacity="0.4"/>
+        <rect x="55" y="128" width="14" height="3" rx="1" fill="#fff" opacity="0.4"/>
+
+        <!-- === SHORTS === -->
+        <path d="M26,95 L26,118 Q30,122 38,122 L38,105 Z" fill="#111" stroke="#111" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M74,95 L74,118 Q70,122 62,122 L62,105 Z" fill="#111" stroke="#111" stroke-width="2" stroke-linejoin="round"/>
+        <rect x="26" y="94" width="48" height="12" rx="2" fill="#111" stroke="#111" stroke-width="2"/>
+        <line x1="50" y1="95" x2="50" y2="120" stroke="#222" stroke-width="1.5"/>
+
+        <!-- === SHIRT === -->
+        <path d="M22,52 Q20,49 22,46 L38,46 Q42,40 50,40 Q58,40 62,46 L78,46 Q80,49 78,52 L78,100 Q66,105 50,105 Q34,105 22,100Z" fill="#00cc44" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/>
+        <!-- Shirt highlights -->
+        <path d="M35,50 L35,95" stroke="#00ee66" stroke-width="3" opacity="0.3" stroke-linecap="round"/>
+        <path d="M65,50 L65,95" stroke="#00ee66" stroke-width="3" opacity="0.3" stroke-linecap="round"/>
+        <!-- Collar V -->
+        <path d="M40,46 L50,56 L60,46" fill="none" stroke="#008833" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+        <!-- Number 1 - comic bold -->
+        <text x="50" y="88" text-anchor="middle" font-size="24" font-weight="900" font-family="Impact,Arial Black" fill="#fff" stroke="#111" stroke-width="1.5" paint-order="stroke">1</text>
+
+        <!-- === LEFT ARM + GLOVE === -->
         <g class="gk-arm-l">
-          <path d="M24,54 L6,54 Q2,54 2,58 L2,62 Q2,66 6,66 L24,66" fill="#00bb44" stroke="#009933" stroke-width="0.5"/>
-          <rect x="0" y="52" width="10" height="16" rx="4" fill="#ff7700"/>
-          <rect x="1" y="54" width="7" height="3" rx="1.5" fill="#ff9944"/>
-          <rect x="1" y="59" width="7" height="3" rx="1.5" fill="#ff9944"/>
-          <rect x="1" y="63" width="7" height="3" rx="1.5" fill="#ff9944"/>
+          <!-- Sleeve -->
+          <path d="M22,52 L6,52 Q1,52 1,57 L1,65 Q1,70 6,70 L22,70" fill="#00cc44" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/>
+          <!-- Glove -->
+          <rect x="-2" y="50" width="13" height="22" rx="6" fill="#ff8800" stroke="#111" stroke-width="2.5"/>
+          <!-- Glove fingers -->
+          <path d="M1,52 L1,68" stroke="#ffaa33" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+          <path d="M5,51 L5,69" stroke="#ffaa33" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+          <path d="M9,52 L9,68" stroke="#ffaa33" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+          <!-- Glove wrist strap -->
+          <rect x="-1" y="67" width="11" height="4" rx="1.5" fill="#cc6600" stroke="#111" stroke-width="1"/>
         </g>
-        <!-- Brazo derecho -->
+        <!-- === RIGHT ARM + GLOVE === -->
         <g class="gk-arm-r">
-          <path d="M76,54 L94,54 Q98,54 98,58 L98,62 Q98,66 94,66 L76,66" fill="#00bb44" stroke="#009933" stroke-width="0.5"/>
-          <rect x="90" y="52" width="10" height="16" rx="4" fill="#ff7700"/>
-          <rect x="92" y="54" width="7" height="3" rx="1.5" fill="#ff9944"/>
-          <rect x="92" y="59" width="7" height="3" rx="1.5" fill="#ff9944"/>
-          <rect x="92" y="63" width="7" height="3" rx="1.5" fill="#ff9944"/>
+          <path d="M78,52 L94,52 Q99,52 99,57 L99,65 Q99,70 94,70 L78,70" fill="#00cc44" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/>
+          <rect x="89" y="50" width="13" height="22" rx="6" fill="#ff8800" stroke="#111" stroke-width="2.5"/>
+          <path d="M91,52 L91,68" stroke="#ffaa33" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+          <path d="M95,51 L95,69" stroke="#ffaa33" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+          <path d="M99,52 L99,68" stroke="#ffaa33" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+          <rect x="90" y="67" width="11" height="4" rx="1.5" fill="#cc6600" stroke="#111" stroke-width="1"/>
         </g>
-        <!-- Cuello piel -->
-        <rect x="42" y="40" width="16" height="10" rx="4" fill="url(#skinGrad)"/>
-        <!-- Cabeza -->
-        <ellipse cx="50" cy="28" rx="18" ry="20" fill="url(#skinGrad)"/>
-        <!-- Orejas -->
-        <ellipse cx="32" cy="30" rx="4" ry="5" fill="#e8a88a"/>
-        <ellipse cx="68" cy="30" rx="4" ry="5" fill="#e8a88a"/>
-        <!-- Pelo -->
-        <path d="M32,22 Q33,6 50,4 Q67,6 68,22 Q66,12 50,10 Q34,12 32,22Z" fill="#2a1a0e"/>
-        <path d="M32,22 Q34,18 38,16" stroke="#2a1a0e" stroke-width="3" fill="none"/>
-        <path d="M68,22 Q66,18 62,16" stroke="#2a1a0e" stroke-width="3" fill="none"/>
-        <!-- Cejas -->
-        <path d="M39,22 Q42,20 46,22" stroke="#3a2510" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-        <path d="M54,22 Q58,20 61,22" stroke="#3a2510" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-        <!-- Ojos -->
-        <ellipse cx="43" cy="27" rx="4" ry="4.5" fill="#fff"/>
-        <ellipse cx="57" cy="27" rx="4" ry="4.5" fill="#fff"/>
-        <circle cx="43" cy="27.5" r="2.5" fill="#3a2510"/>
-        <circle cx="57" cy="27.5" r="2.5" fill="#3a2510"/>
-        <circle cx="42" cy="27" r="1" fill="#fff"/>
-        <circle cx="56" cy="27" r="1" fill="#fff"/>
-        <!-- Nariz -->
-        <path d="M48,30 Q50,34 52,30" stroke="#d4957a" stroke-width="1.2" fill="none" stroke-linecap="round"/>
-        <!-- Boca -->
-        <path d="M44,37 Q47,39 50,39 Q53,39 56,37" stroke="#c47060" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-        <!-- Mejillas -->
-        <circle cx="38" cy="34" r="3" fill="#f0a090" opacity="0.4"/>
-        <circle cx="62" cy="34" r="3" fill="#f0a090" opacity="0.4"/>
+
+        <!-- === NECK === -->
+        <rect x="42" y="36" width="16" height="12" rx="6" fill="url(#skinG)" stroke="#111" stroke-width="1.5"/>
+
+        <!-- === HEAD (big comic style) === -->
+        <ellipse cx="50" cy="24" rx="20" ry="22" fill="url(#skinG)" stroke="#111" stroke-width="2.5"/>
+
+        <!-- === EARS === -->
+        <ellipse cx="30" cy="26" rx="4" ry="6" fill="#f0b090" stroke="#111" stroke-width="2"/>
+        <ellipse cx="30" cy="26" rx="2" ry="3.5" fill="#e8a080" opacity="0.5"/>
+        <ellipse cx="70" cy="26" rx="4" ry="6" fill="#f0b090" stroke="#111" stroke-width="2"/>
+        <ellipse cx="70" cy="26" rx="2" ry="3.5" fill="#e8a080" opacity="0.5"/>
+
+        <!-- === CAP === -->
+        <!-- Cap dome -->
+        <path d="M29,18 Q29,2 50,0 Q71,2 71,18 Q69,6 50,4 Q31,6 29,18Z" fill="#00cc44" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/>
+        <ellipse cx="50" cy="14" rx="21" ry="10" fill="#00cc44" stroke="#111" stroke-width="2"/>
+        <!-- Cap brim - thick comic style -->
+        <path d="M26,18 Q28,14 30,16 Q38,20 50,20 Q62,20 70,16 Q72,14 74,18 Q76,21 74,22 L72,22 Q64,24 50,24 Q36,24 28,22 L26,22 Q24,21 26,18Z" fill="#00aa33" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/>
+        <!-- Brim shine -->
+        <path d="M34,20 Q42,22 50,22 Q58,22 66,20" stroke="#00ee55" stroke-width="1.5" fill="none" opacity="0.4" stroke-linecap="round"/>
+        <!-- Cap button -->
+        <circle cx="50" cy="1.5" r="2.5" fill="#00ee55" stroke="#111" stroke-width="2"/>
+        <!-- Cap panel lines -->
+        <path d="M50,1 L50,14" stroke="#009922" stroke-width="1" opacity="0.3"/>
+        <path d="M40,3 L38,14" stroke="#009922" stroke-width="1" opacity="0.3"/>
+        <path d="M60,3 L62,14" stroke="#009922" stroke-width="1" opacity="0.3"/>
+
+        <!-- === EYES (big comic) === -->
+        <!-- White -->
+        <ellipse cx="41" cy="26" rx="7" ry="7.5" fill="#fff" stroke="#111" stroke-width="2"/>
+        <ellipse cx="59" cy="26" rx="7" ry="7.5" fill="#fff" stroke="#111" stroke-width="2"/>
+        <!-- Iris -->
+        <circle cx="42" cy="27" r="4.5" fill="#2a6610"/>
+        <circle cx="58" cy="27" r="4.5" fill="#2a6610"/>
+        <!-- Pupil -->
+        <circle cx="42.5" cy="27.5" r="2.5" fill="#111"/>
+        <circle cx="58.5" cy="27.5" r="2.5" fill="#111"/>
+        <!-- Highlight - big comic sparkle -->
+        <circle cx="44" cy="25.5" r="1.8" fill="#fff"/>
+        <circle cx="60" cy="25.5" r="1.8" fill="#fff"/>
+        <circle cx="41" cy="28" r="0.8" fill="#fff" opacity="0.6"/>
+        <circle cx="57" cy="28" r="0.8" fill="#fff" opacity="0.6"/>
+
+        <!-- === EYEBROWS (thick comic) === -->
+        <path d="M35,18 Q39,15 47,18" stroke="#111" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M53,18 Q61,15 65,18" stroke="#111" stroke-width="3" fill="none" stroke-linecap="round"/>
+
+        <!-- === NOSE === -->
+        <path d="M48,31 Q50,36 52,31" stroke="#d4957a" stroke-width="2" fill="none" stroke-linecap="round"/>
+
+        <!-- === MOUTH (determined grin) === -->
+        <path d="M42,37 Q46,41 50,41 Q54,41 58,37" stroke="#111" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <!-- Teeth hint -->
+        <path d="M44,38 L56,38" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+
+        <!-- === CHEEKS === -->
+        <ellipse cx="34" cy="32" rx="4" ry="3" fill="#ff8877" opacity="0.3"/>
+        <ellipse cx="66" cy="32" rx="4" ry="3" fill="#ff8877" opacity="0.3"/>
+
+        <!-- === CHIN LINE === -->
+        <path d="M40,42 Q50,46 60,42" stroke="#d4957a" stroke-width="1" fill="none" opacity="0.4"/>
       </svg></div>
       <div id="horizontal-indicator"></div>
       <div id="vertical-indicator"></div>
       <div id="h-lock" class="lock-marker"></div>
       <div id="v-lock" class="lock-marker"></div>
-      <div id="ball"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
-        <defs>
-          <radialGradient id="ballG" cx="38%" cy="34%" r="58%">
-            <stop offset="0%" stop-color="#fff"/>
-            <stop offset="55%" stop-color="#f0f0f0"/>
-            <stop offset="85%" stop-color="#ccc"/>
-            <stop offset="100%" stop-color="#888"/>
-          </radialGradient>
-          <clipPath id="ballClip"><circle cx="100" cy="100" r="94"/></clipPath>
-        </defs>
-        <circle cx="100" cy="100" r="94" fill="url(#ballG)" stroke="#444" stroke-width="2.5"/>
-        <g clip-path="url(#ballClip)" stroke="#777" stroke-width="1.3" stroke-linejoin="round">
-          <!-- Pentágono central negro -->
-          <polygon points="100,68 118,81 111,102 89,102 82,81" fill="#1a1a1a"/>
-          <!-- Hexágonos blancos alrededor del centro -->
-          <polygon points="100,68 118,81 132,68 126,50 108,44 100,44" fill="#f8f8f8"/>
-          <polygon points="100,44 92,44 74,50 68,68 82,81 100,68" fill="#f8f8f8"/>
-          <polygon points="82,81 68,68 52,76 50,96 62,108 89,102" fill="#f8f8f8"/>
-          <polygon points="111,102 138,108 150,96 148,76 132,68 118,81" fill="#f8f8f8"/>
-          <polygon points="89,102 111,102 116,122 100,134 84,122" fill="#f8f8f8"/>
-          <!-- Pentágonos negros exteriores -->
-          <polygon points="100,44 108,44 114,24 100,14 86,24 92,44" fill="#1a1a1a"/>
-          <polygon points="132,68 126,50 142,38 158,48 160,68 148,76" fill="#1a1a1a"/>
-          <polygon points="68,68 74,50 58,38 42,48 40,68 52,76" fill="#1a1a1a"/>
-          <polygon points="150,96 148,76 160,68 174,80 170,102 158,108" fill="#f8f8f8"/>
-          <polygon points="50,96 52,76 40,68 26,80 30,102 42,108" fill="#f8f8f8"/>
-          <polygon points="138,108 150,96 158,108 154,130 140,138 124,128" fill="#1a1a1a"/>
-          <polygon points="62,108 50,96 42,108 46,130 60,138 76,128" fill="#1a1a1a"/>
-          <!-- Hexágonos inferiores -->
-          <polygon points="116,122 138,108 124,128 116,148 100,152 96,148 84,122" fill="#f8f8f8"/>
-          <polygon points="84,122 76,128 60,138 72,156 100,164 128,156 140,138 124,128 116,148 100,152 96,148" fill="#f8f8f8"/>
-          <!-- Pentágono inferior -->
-          <polygon points="100,164 128,156 134,174 100,190 66,174 72,156" fill="#1a1a1a"/>
-          <!-- Hexágonos superiores -->
-          <polygon points="114,24 126,50 142,38 146,18 130,8 114,12" fill="#f8f8f8"/>
-          <polygon points="86,24 74,50 58,38 54,18 70,8 86,12" fill="#f8f8f8"/>
-          <!-- Pentágono superior parcial -->
-          <polygon points="100,14 114,12 130,8 146,18 142,38 158,48" fill="#f8f8f8" fill-opacity="0"/>
-        </g>
-        <!-- Brillos -->
-        <ellipse cx="72" cy="58" rx="22" ry="16" fill="#fff" opacity="0.28" transform="rotate(-15 72 58)"/>
-        <ellipse cx="66" cy="48" rx="10" ry="6" fill="#fff" opacity="0.45" transform="rotate(-15 66 48)"/>
-      </svg></div>
+      <div id="ball">&#9917;</div>
 
-      <!-- Match intro overlay -->
       <div id="match-intro">
         <div class="intro-round" id="intro-round"></div>
         <div class="intro-vs">
@@ -800,8 +880,8 @@ body {
 
   <!-- CHAMPION -->
   <div id="champion-screen" class="screen">
-    <div class="trophy">🏆</div>
-    <h1>¡CAMPEON!</h1>
+    <div class="trophy">&#127942;</div>
+    <h1>&#161;CAMPE&#211;N!</h1>
     <span id="champion-flag"></span>
     <span id="champion-name"></span>
     <button class="main-btn" id="replay-btn">JUGAR DE NUEVO</button>
@@ -837,7 +917,7 @@ function flagSVG(id, size) {
     pt: `<rect width="${Math.round(w*0.4)}" height="${h}" fill="#006600"/><rect x="${Math.round(w*0.4)}" width="${Math.round(w*0.6)}" height="${h}" fill="#ff0000"/><circle cx="${Math.round(w*0.4)}" cy="${h/2}" r="${h*0.25}" fill="#ffdf00"/>`,
     nl: `<rect width="${w}" height="${Math.round(h/3)}" fill="#ae1c28"/><rect y="${Math.round(h/3)}" width="${w}" height="${Math.round(h/3)}" fill="#fff"/><rect y="${Math.round(h*2/3)}" width="${w}" height="${Math.round(h/3)}" fill="#21468b"/>`,
     be: `<rect width="${Math.round(w/3)}" height="${h}" fill="#000"/><rect x="${Math.round(w/3)}" width="${Math.round(w/3)}" height="${h}" fill="#ffd90c"/><rect x="${Math.round(w*2/3)}" width="${Math.round(w/3)}" height="${h}" fill="#f31830"/>`,
-    hr: `<rect width="${w}" height="${Math.round(h/3)}" fill="#ff0000"/><rect y="${Math.round(h/3)}" width="${w}" height="${Math.round(h/3)}" fill="#fff"/><rect y="${Math.round(h*2/3)}" width="${w}" height="${Math.round(h/3)}" fill="#171796"/><rect x="${Math.round(w*0.3)}" y="${Math.round(h*0.15)}" width="${Math.round(w*0.4)}" height="${Math.round(h*0.55)}" fill="#ff0000" stroke="#fff" stroke-width="1"/><line x1="${Math.round(w*0.3+w*0.4/3)}" y1="${Math.round(h*0.15)}" x2="${Math.round(w*0.3+w*0.4/3)}" y2="${Math.round(h*0.7)}" stroke="#fff" stroke-width="1"/><line x1="${Math.round(w*0.3+w*0.4*2/3)}" y1="${Math.round(h*0.15)}" x2="${Math.round(w*0.3+w*0.4*2/3)}" y2="${Math.round(h*0.7)}" stroke="#fff" stroke-width="1"/><line x1="${Math.round(w*0.3)}" y1="${Math.round(h*0.15+h*0.55/3)}" x2="${Math.round(w*0.7)}" y2="${Math.round(h*0.15+h*0.55/3)}" stroke="#fff" stroke-width="1"/>`,
+    hr: `<rect width="${w}" height="${Math.round(h/3)}" fill="#ff0000"/><rect y="${Math.round(h/3)}" width="${w}" height="${Math.round(h/3)}" fill="#fff"/><rect y="${Math.round(h*2/3)}" width="${w}" height="${Math.round(h/3)}" fill="#171796"/><rect x="${Math.round(w*0.3)}" y="${Math.round(h*0.15)}" width="${Math.round(w*0.4)}" height="${Math.round(h*0.55)}" fill="#ff0000" stroke="#fff" stroke-width="1"/>`,
     uy: `<rect width="${w}" height="${h}" fill="#fff"/><rect width="${w}" height="${Math.round(h/9)}" fill="#001489"/><rect y="${Math.round(h*2/9)}" width="${w}" height="${Math.round(h/9)}" fill="#001489"/><rect y="${Math.round(h*4/9)}" width="${w}" height="${Math.round(h/9)}" fill="#001489"/><rect y="${Math.round(h*6/9)}" width="${w}" height="${Math.round(h/9)}" fill="#001489"/><rect y="${Math.round(h*8/9)}" width="${w}" height="${Math.round(h/9)}" fill="#001489"/><rect width="${Math.round(w*0.35)}" height="${Math.round(h*5/9)}" fill="#fff"/><circle cx="${Math.round(w*0.175)}" cy="${Math.round(h*5/18)}" r="${h*0.12}" fill="#fcd116"/>`,
     mx: `<rect width="${Math.round(w/3)}" height="${h}" fill="#006847"/><rect x="${Math.round(w/3)}" width="${Math.round(w/3)}" height="${h}" fill="#fff"/><rect x="${Math.round(w*2/3)}" width="${Math.round(w/3)}" height="${h}" fill="#ce1126"/><circle cx="${w/2}" cy="${h/2}" r="${h*0.14}" fill="#6d3a1a"/>`,
     jp: `<rect width="${w}" height="${h}" fill="#fff"/><circle cx="${w/2}" cy="${h/2}" r="${h*0.28}" fill="#bc002d"/>`,
@@ -845,58 +925,59 @@ function flagSVG(id, size) {
     us: `<rect width="${w}" height="${h}" fill="#b22234"/><rect y="${Math.round(h/13*1)}" width="${w}" height="${Math.round(h/13)}" fill="#fff"/><rect y="${Math.round(h/13*3)}" width="${w}" height="${Math.round(h/13)}" fill="#fff"/><rect y="${Math.round(h/13*5)}" width="${w}" height="${Math.round(h/13)}" fill="#fff"/><rect y="${Math.round(h/13*7)}" width="${w}" height="${Math.round(h/13)}" fill="#fff"/><rect y="${Math.round(h/13*9)}" width="${w}" height="${Math.round(h/13)}" fill="#fff"/><rect y="${Math.round(h/13*11)}" width="${w}" height="${Math.round(h/13)}" fill="#fff"/><rect width="${Math.round(w*0.4)}" height="${Math.round(h*7/13)}" fill="#3c3b6e"/>`,
   };
   const inner = designs[id] || `<rect width="${w}" height="${h}" fill="#888"/>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,0.3);display:block;">${inner}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,0.35);display:block;">${inner}</svg>`;
 }
 
 // === TEAMS ===
 const TEAMS = [
-  { id: 'es', name: 'España' },
-  { id: 'br', name: 'Brasil' },
-  { id: 'ar', name: 'Argentina' },
-  { id: 'de', name: 'Alemania' },
-  { id: 'fr', name: 'Francia' },
-  { id: 'it', name: 'Italia' },
-  { id: 'gb', name: 'Inglaterra' },
-  { id: 'pt', name: 'Portugal' },
-  { id: 'nl', name: 'Países Bajos' },
-  { id: 'be', name: 'Bélgica' },
-  { id: 'hr', name: 'Croacia' },
-  { id: 'uy', name: 'Uruguay' },
-  { id: 'mx', name: 'México' },
-  { id: 'jp', name: 'Japón' },
-  { id: 'kr', name: 'Corea Sur' },
-  { id: 'us', name: 'EE.UU.' },
+  { id: 'es', name: 'España' },{ id: 'br', name: 'Brasil' },
+  { id: 'ar', name: 'Argentina' },{ id: 'de', name: 'Alemania' },
+  { id: 'fr', name: 'Francia' },{ id: 'it', name: 'Italia' },
+  { id: 'gb', name: 'Inglaterra' },{ id: 'pt', name: 'Portugal' },
+  { id: 'nl', name: 'Países Bajos' },{ id: 'be', name: 'Bélgica' },
+  { id: 'hr', name: 'Croacia' },{ id: 'uy', name: 'Uruguay' },
+  { id: 'mx', name: 'México' },{ id: 'jp', name: 'Japón' },
+  { id: 'kr', name: 'Corea Sur' },{ id: 'us', name: 'EE.UU.' },
 ];
+
+// === DIFFICULTY ===
+const DIFFICULTY = {
+  easy:   { period: 1800, timer: 5000, timerCSS: '5s', rivalChance: 0.35 },
+  medium: { period: 1200, timer: 4000, timerCSS: '4s', rivalChance: 0.45 },
+  hard:   { period: 800,  timer: 3000, timerCSS: '3s', rivalChance: 0.55 },
+};
+let currentDifficulty = 'easy';
+function getDiff() { return DIFFICULTY[currentDifficulty]; }
+
+document.querySelectorAll('.diff-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    currentDifficulty = btn.dataset.diff;
+  });
+});
 
 // === TOURNAMENT STATE ===
 let playerTeam = null;
-let bracket = [];       // Array of rounds, each round is array of matches
-let currentRound = 0;   // 0=octavos, 1=cuartos, 2=semis, 3=final
+let bracket = [];
+let currentRound = 0;
 let currentMatchIdx = 0;
 const ROUND_NAMES = ['Octavos de Final', 'Cuartos de Final', 'Semifinal', 'FINAL'];
 const PENALTIES_PER_MATCH = 5;
 
 // === MATCH STATE ===
 let matchState = 'IDLE';
-let playerScore = 0;
-let rivalScore = 0;
-let penaltyNum = 0;  // 0..4
-let playerResults = [];  // 'scored'|'missed' per penalty
-let rivalResults = [];
+let playerScore = 0, rivalScore = 0, penaltyNum = 0;
+let playerResults = [], rivalResults = [];
 let currentQuestion = null;
-let timerTimeout = null;
-let animFrameId = null;
-let animStart = 0;
-let lockedH = null;
-let lockedV = null;
-let answered = false;
+let timerTimeout = null, animFrameId = null, animStart = 0;
+let lockedH = null, lockedV = null, answered = false;
 
 // === ELEMENTS ===
 const goalkeeper = $('goalkeeper');
 const hIndicator = $('horizontal-indicator');
 const vIndicator = $('vertical-indicator');
-const hLock = $('h-lock');
-const vLock = $('v-lock');
+const hLock = $('h-lock'), vLock = $('v-lock');
 const ball = $('ball');
 const timerBar = $('timer-bar');
 const questionText = $('question-text');
@@ -915,7 +996,6 @@ function showScreen(id) {
   const el = $(id);
   if (el) el.classList.add('active');
 }
-
 function showGameScreen() {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   $('game-screen').style.display = 'flex';
@@ -966,25 +1046,18 @@ $('confirm-team').addEventListener('click', () => {
 });
 
 // ========================
-// BRACKET GENERATION
+// BRACKET
 // ========================
 function generateBracket() {
-  // Shuffle teams, ensuring player is in the mix
   let others = TEAMS.filter(t => t.id !== playerTeam.id);
   others = shuffle(others).slice(0, 15);
   const allTeams = shuffle([playerTeam, ...others]);
-
-  // Create round of 16 (8 matches)
   bracket = [];
   const round1 = [];
   for (let i = 0; i < 16; i += 2) {
     round1.push({
-      team1: { ...allTeams[i] },
-      team2: { ...allTeams[i + 1] },
-      score1: null,
-      score2: null,
-      winner: null,
-      played: false,
+      team1: { ...allTeams[i] }, team2: { ...allTeams[i + 1] },
+      score1: null, score2: null, winner: null, played: false,
     });
   }
   bracket.push(round1);
@@ -993,16 +1066,10 @@ function generateBracket() {
 function getPlayerMatchIndex(round) {
   const matches = bracket[round];
   if (!matches) return -1;
-  return matches.findIndex(m =>
-    m.team1.id === playerTeam.id || m.team2.id === playerTeam.id
-  );
+  return matches.findIndex(m => m.team1.id === playerTeam.id || m.team2.id === playerTeam.id);
 }
-
 function getRoundName(r) { return ROUND_NAMES[r] || 'Ronda'; }
 
-// ========================
-// BRACKET RENDERING
-// ========================
 function renderBracket() {
   const round = bracket[currentRound];
   $('round-label').textContent = getRoundName(currentRound);
@@ -1015,105 +1082,69 @@ function renderBracket() {
     const isPlayer = m.team1.id === playerTeam.id || m.team2.id === playerTeam.id;
     if (isPlayer && !m.played) div.classList.add('current-match');
     if (m.played) div.classList.add('played');
-
     const w = m.winner;
-    const t1class = w ? (w === m.team1.id ? 'winner' : 'loser') : '';
-    const t2class = w ? (w === m.team2.id ? 'winner' : 'loser') : '';
-    const scoreText = m.played ? `${m.score1} - ${m.score2}` : 'vs';
-
+    const t1c = w ? (w === m.team1.id ? 'winner' : 'loser') : '';
+    const t2c = w ? (w === m.team2.id ? 'winner' : 'loser') : '';
+    const sc = m.played ? `${m.score1} - ${m.score2}` : 'vs';
     div.innerHTML = `
-      <div class="bm-team ${t1class}">
-        <span class="bm-flag">${flagSVG(m.team1.id, 18)}</span>
-        <span class="bm-name">${m.team1.name}</span>
-      </div>
-      <span class="bm-score">${scoreText}</span>
-      <div class="bm-team ${t2class}">
-        <span class="bm-name">${m.team2.name}</span>
-        <span class="bm-flag">${flagSVG(m.team2.id, 18)}</span>
-      </div>`;
+      <div class="bm-team ${t1c}"><span class="bm-flag">${flagSVG(m.team1.id, 18)}</span><span class="bm-name">${m.team1.name}</span></div>
+      <span class="bm-score">${sc}</span>
+      <div class="bm-team ${t2c}"><span class="bm-name">${m.team2.name}</span><span class="bm-flag">${flagSVG(m.team2.id, 18)}</span></div>`;
     container.appendChild(div);
   });
 
-  // Check if all matches in round are done
   const allPlayed = round.every(m => m.played);
   const playerMatch = getPlayerMatchIndex(currentRound);
-  const playerAlive = playerMatch !== -1;
 
-  if (!playerAlive) {
-    // Player was eliminated (shouldn't happen if we handle correctly)
+  if (playerMatch === -1) {
     $('bracket-play-btn').textContent = 'VOLVER';
-    $('bracket-play-btn').onclick = () => { showScreen('title-screen'); };
+    $('bracket-play-btn').onclick = () => showScreen('title-screen');
   } else if (!round[playerMatch].played) {
-    // Simulate non-player matches first, then play
     $('bracket-play-btn').textContent = 'JUGAR PARTIDO';
     $('bracket-play-btn').onclick = () => startMatch(currentRound, playerMatch);
   } else if (allPlayed) {
-    // Advance to next round
-    if (currentRound >= 3) {
-      // Tournament done, player won!
-      showChampion();
-      return;
-    }
+    if (currentRound >= 3) { showChampion(); return; }
     advanceRound();
     renderBracket();
   }
 }
 
 function simulateNonPlayerMatches(round) {
-  bracket[round].forEach((m, i) => {
+  bracket[round].forEach(m => {
     if (m.played) return;
-    const isPlayer = m.team1.id === playerTeam.id || m.team2.id === playerTeam.id;
-    if (isPlayer) return;
-    // Random result
-    m.score1 = randInt(0, 5);
-    m.score2 = randInt(0, 5);
-    while (m.score1 === m.score2) {
-      m.score1 = randInt(0, 5);
-      m.score2 = randInt(0, 5);
-    }
+    if (m.team1.id === playerTeam.id || m.team2.id === playerTeam.id) return;
+    m.score1 = randInt(0, 5); m.score2 = randInt(0, 5);
+    while (m.score1 === m.score2) { m.score1 = randInt(0, 5); m.score2 = randInt(0, 5); }
     m.winner = m.score1 > m.score2 ? m.team1.id : m.team2.id;
     m.played = true;
   });
 }
 
 function advanceRound() {
-  const prevRound = bracket[currentRound];
-  const nextMatches = [];
-  for (let i = 0; i < prevRound.length; i += 2) {
-    const w1 = prevRound[i].winner === prevRound[i].team1.id ? prevRound[i].team1 : prevRound[i].team2;
-    const w2 = prevRound[i + 1].winner === prevRound[i + 1].team1.id ? prevRound[i + 1].team1 : prevRound[i + 1].team2;
-    nextMatches.push({
-      team1: { ...w1 },
-      team2: { ...w2 },
-      score1: null,
-      score2: null,
-      winner: null,
-      played: false,
-    });
+  const prev = bracket[currentRound];
+  const next = [];
+  for (let i = 0; i < prev.length; i += 2) {
+    const w1 = prev[i].winner === prev[i].team1.id ? prev[i].team1 : prev[i].team2;
+    const w2 = prev[i+1].winner === prev[i+1].team1.id ? prev[i+1].team1 : prev[i+1].team2;
+    next.push({ team1:{...w1}, team2:{...w2}, score1:null, score2:null, winner:null, played:false });
   }
-  bracket.push(nextMatches);
+  bracket.push(next);
   currentRound++;
 }
 
 // ========================
-// START A MATCH
+// MATCH
 // ========================
 function startMatch(round, matchIdx) {
-  // First simulate other matches
   simulateNonPlayerMatches(round);
-
   currentMatchIdx = matchIdx;
   const match = bracket[round][matchIdx];
   const isTeam1 = match.team1.id === playerTeam.id;
   const rival = isTeam1 ? match.team2 : match.team1;
 
-  playerScore = 0;
-  rivalScore = 0;
-  penaltyNum = 0;
-  playerResults = [];
-  rivalResults = [];
+  playerScore = 0; rivalScore = 0; penaltyNum = 0;
+  playerResults = []; rivalResults = [];
 
-  // Setup HUD
   $('mh-flag1').innerHTML = flagSVG(playerTeam.id, 16);
   $('mh-name1').textContent = playerTeam.name;
   $('mh-flag2').innerHTML = flagSVG(rival.id, 16);
@@ -1121,11 +1152,8 @@ function startMatch(round, matchIdx) {
   $('mh-score1').textContent = '0';
   $('mh-score2').textContent = '0';
   renderPenaltyDots();
-
-  // Show game screen
   showGameScreen();
 
-  // Show match intro
   $('intro-round').textContent = getRoundName(round);
   $('intro-flag1').innerHTML = flagSVG(playerTeam.id, 48);
   $('intro-name1').textContent = playerTeam.name;
@@ -1141,32 +1169,23 @@ function startMatch(round, matchIdx) {
 
 function getCurrentRival() {
   const match = bracket[currentRound][currentMatchIdx];
-  const isTeam1 = match.team1.id === playerTeam.id;
-  return isTeam1 ? match.team2 : match.team1;
+  return match.team1.id === playerTeam.id ? match.team2 : match.team1;
 }
 
-// ========================
-// PENALTY DOTS
-// ========================
 function renderPenaltyDots() {
-  const container = $('penalty-dots');
-  container.innerHTML = '';
+  const c = $('penalty-dots'); c.innerHTML = '';
   for (let i = 0; i < PENALTIES_PER_MATCH; i++) {
-    const dot = document.createElement('div');
-    dot.className = 'pen-dot';
-    if (playerResults[i] === 'scored') dot.classList.add('scored');
-    else if (playerResults[i] === 'missed') dot.classList.add('missed');
-    container.appendChild(dot);
+    const d = document.createElement('div'); d.className = 'pen-dot';
+    if (playerResults[i]==='scored') d.classList.add('scored');
+    else if (playerResults[i]==='missed') d.classList.add('missed');
+    c.appendChild(d);
   }
-  const sep = document.createElement('div');
-  sep.className = 'pen-separator';
-  container.appendChild(sep);
+  const sep = document.createElement('div'); sep.className = 'pen-separator'; c.appendChild(sep);
   for (let i = 0; i < PENALTIES_PER_MATCH; i++) {
-    const dot = document.createElement('div');
-    dot.className = 'pen-dot';
-    if (rivalResults[i] === 'scored') dot.classList.add('rival-scored');
-    else if (rivalResults[i] === 'missed') dot.classList.add('rival-missed');
-    container.appendChild(dot);
+    const d = document.createElement('div'); d.className = 'pen-dot';
+    if (rivalResults[i]==='scored') d.classList.add('rival-scored');
+    else if (rivalResults[i]==='missed') d.classList.add('rival-missed');
+    c.appendChild(d);
   }
 }
 
@@ -1174,10 +1193,8 @@ function renderPenaltyDots() {
 // PENALTY FLOW
 // ========================
 function startPenalty() {
-  lockedH = null;
-  lockedV = null;
-  hLock.style.display = 'none';
-  vLock.style.display = 'none';
+  lockedH = null; lockedV = null;
+  hLock.style.display = 'none'; vLock.style.display = 'none';
   resetBall();
   goalkeeper.className = 'idle';
   goalkeeper.style.left = '';
@@ -1190,53 +1207,43 @@ function penTransition(newState) {
   answered = false;
   clearTimeout(timerTimeout);
   cancelAnimationFrame(animFrameId);
-
   switch (newState) {
     case 'AIM_HORIZONTAL':
-      phaseLabel.textContent = `Penalti ${penaltyNum + 1}/${PENALTIES_PER_MATCH} — Dirección`;
-      showQuestion();
-      startOscillation('horizontal');
-      startTimer();
-      break;
+      phaseLabel.textContent = `PENALTI ${penaltyNum+1}/${PENALTIES_PER_MATCH} — DIRECCIÓN`;
+      showQuestion(); startOscillation('horizontal'); startTimer(); break;
     case 'AIM_VERTICAL':
-      phaseLabel.textContent = `Penalti ${penaltyNum + 1}/${PENALTIES_PER_MATCH} — Altura`;
-      showQuestion();
-      startOscillation('vertical');
-      startTimer();
-      break;
+      phaseLabel.textContent = `PENALTI ${penaltyNum+1}/${PENALTIES_PER_MATCH} — ALTURA`;
+      showQuestion(); startOscillation('vertical'); startTimer(); break;
     case 'SHOT_ANIMATION':
       phaseLabel.textContent = '';
       questionText.innerHTML = '&nbsp;';
       btns.forEach(b => { b.textContent = ''; b.disabled = true; });
-      hIndicator.style.display = 'none';
-      vIndicator.style.display = 'none';
-      shootBall();
-      break;
+      hIndicator.style.display = 'none'; vIndicator.style.display = 'none';
+      shootBall(); break;
   }
 }
 
 // ========================
-// MATH GENERATOR
+// MATH
 // ========================
 function generateQuestion() {
   const ops = ['+', '-', '×', '÷'];
   const op = ops[randInt(0, 3)];
   let a, b, result;
   switch (op) {
-    case '+': a = randInt(1, 20); b = randInt(1, 20); result = a + b; break;
-    case '-': a = randInt(5, 30); b = randInt(1, a); result = a - b; break;
-    case '×': a = randInt(2, 10); b = randInt(2, 10); result = a * b; break;
-    case '÷': b = randInt(2, 10); result = randInt(1, 10); a = b * result; break;
+    case '+': a=randInt(1,20); b=randInt(1,20); result=a+b; break;
+    case '-': a=randInt(5,30); b=randInt(1,a); result=a-b; break;
+    case '×': a=randInt(2,10); b=randInt(2,10); result=a*b; break;
+    case '÷': b=randInt(2,10); result=randInt(1,10); a=b*result; break;
   }
   const text = `${a} ${op} ${b} = ?`;
   const options = new Set([result]);
-  let attempts = 0;
-  while (options.size < 3 && attempts < 50) {
-    const wrong = result + randInt(1, 5) * (Math.random() < 0.5 ? 1 : -1);
-    if (wrong > 0) options.add(wrong);
-    attempts++;
+  let att = 0;
+  while (options.size < 3 && att < 50) {
+    const w = result + randInt(1,5) * (Math.random()<0.5?1:-1);
+    if (w > 0) options.add(w); att++;
   }
-  while (options.size < 3) options.add(result + options.size * 2 + 1);
+  while (options.size < 3) options.add(result + options.size*2+1);
   return { text, correct: result, options: shuffle([...options]) };
 }
 
@@ -1245,8 +1252,7 @@ function showQuestion() {
   questionText.textContent = currentQuestion.text;
   btns.forEach((btn, i) => {
     btn.textContent = currentQuestion.options[i];
-    btn.disabled = false;
-    btn.className = 'answer-btn';
+    btn.disabled = false; btn.className = 'answer-btn';
   });
 }
 
@@ -1257,11 +1263,10 @@ function startTimer() {
   timerBar.style.transition = 'none';
   timerBar.style.width = '100%';
   timerBar.offsetHeight;
-  timerBar.style.transition = 'width 3s linear';
+  timerBar.style.transition = `width ${getDiff().timerCSS} linear`;
   timerBar.style.width = '0%';
-  timerTimeout = setTimeout(() => { if (!answered) onTimeout(); }, 3000);
+  timerTimeout = setTimeout(() => { if (!answered) onTimeout(); }, getDiff().timer);
 }
-
 function stopTimer() {
   clearTimeout(timerTimeout);
   timerBar.style.transition = 'none';
@@ -1272,17 +1277,14 @@ function stopTimer() {
 // OSCILLATION
 // ========================
 function startOscillation(axis) {
-  const indicator = axis === 'horizontal' ? hIndicator : vIndicator;
-  indicator.style.display = 'block';
+  const ind = axis === 'horizontal' ? hIndicator : vIndicator;
+  ind.style.display = 'block';
   animStart = performance.now();
-  const period = 800;
+  const period = getDiff().period;
   function animate(now) {
     const pos = (Math.sin((now - animStart) * 2 * Math.PI / period) + 1) / 2;
-    if (axis === 'horizontal') {
-      indicator.style.left = (15 + pos * 70) + '%';
-    } else {
-      indicator.style.bottom = (38 + pos * 25) + '%';
-    }
+    if (axis === 'horizontal') ind.style.left = (12 + pos * 76) + '%';
+    else ind.style.bottom = (38 + pos * 24) + '%';
     animFrameId = requestAnimationFrame(animate);
   }
   animFrameId = requestAnimationFrame(animate);
@@ -1290,11 +1292,11 @@ function startOscillation(axis) {
 
 function quantizePosition(axis) {
   if (axis === 'horizontal') {
-    const norm = (parseFloat(hIndicator.style.left) - 15) / 70;
-    return norm < 0.33 ? 'left' : norm < 0.66 ? 'center' : 'right';
+    const n = (parseFloat(hIndicator.style.left) - 12) / 76;
+    return n < 0.33 ? 'left' : n < 0.66 ? 'center' : 'right';
   } else {
-    const norm = (parseFloat(vIndicator.style.bottom) - 38) / 25;
-    return norm < 0.33 ? 'low' : norm < 0.66 ? 'mid' : 'high';
+    const n = (parseFloat(vIndicator.style.bottom) - 38) / 24;
+    return n < 0.33 ? 'low' : n < 0.66 ? 'mid' : 'high';
   }
 }
 
@@ -1315,35 +1317,25 @@ function lockPosition(axis) {
 }
 
 // ========================
-// ANSWER HANDLING
+// ANSWERS
 // ========================
 function onAnswer(index) {
   if (answered || matchState === 'SHOT_ANIMATION' || matchState === 'RESULT') return;
-  answered = true;
-  stopTimer();
-
+  answered = true; stopTimer();
   const isCorrect = currentQuestion.options[index] === currentQuestion.correct;
   btns.forEach((btn, i) => {
     if (currentQuestion.options[i] === currentQuestion.correct) btn.classList.add('correct');
     else if (i === index) btn.classList.add('wrong');
     btn.disabled = true;
   });
-
   setTimeout(() => {
     if (isCorrect) {
-      if (matchState === 'AIM_HORIZONTAL') {
-        lockPosition('horizontal');
-        penTransition('AIM_VERTICAL');
-      } else if (matchState === 'AIM_VERTICAL') {
-        lockPosition('vertical');
-        penTransition('SHOT_ANIMATION');
-      }
+      if (matchState === 'AIM_HORIZONTAL') { lockPosition('horizontal'); penTransition('AIM_VERTICAL'); }
+      else if (matchState === 'AIM_VERTICAL') { lockPosition('vertical'); penTransition('SHOT_ANIMATION'); }
     } else {
       cancelAnimationFrame(animFrameId);
-      hIndicator.style.display = 'none';
-      vIndicator.style.display = 'none';
-      lockedH = null;
-      lockedV = null;
+      hIndicator.style.display = 'none'; vIndicator.style.display = 'none';
+      lockedH = null; lockedV = null;
       penTransition('SHOT_ANIMATION');
     }
   }, 500);
@@ -1357,8 +1349,7 @@ function onTimeout() {
   });
   setTimeout(() => {
     cancelAnimationFrame(animFrameId);
-    hIndicator.style.display = 'none';
-    vIndicator.style.display = 'none';
+    hIndicator.style.display = 'none'; vIndicator.style.display = 'none';
     if (matchState === 'AIM_HORIZONTAL') { lockedH = null; lockedV = null; }
     else { lockedV = null; }
     penTransition('SHOT_ANIMATION');
@@ -1368,51 +1359,39 @@ function onTimeout() {
 btns.forEach((btn, i) => btn.addEventListener('click', () => onAnswer(i)));
 
 // ========================
-// BALL SHOOTING
+// BALL
 // ========================
 function resetBall() {
   ball.style.transition = 'none';
   ball.style.transform = 'translateX(-50%)';
-  ball.style.bottom = '8%';
-  ball.style.left = '50%';
-  ball.style.opacity = '1';
+  ball.style.bottom = '8%'; ball.style.left = '50%'; ball.style.opacity = '1';
 }
 
 function shootBall() {
   const isMiss = (lockedH === null || lockedV === null);
   let targetX, targetY, targetScale;
-
   if (isMiss) {
-    const wild = Math.random();
-    if (wild < 0.5) { targetX = randInt(-40, 140) + '%'; targetY = '80%'; }
-    else { targetX = (Math.random() < 0.5 ? '-10%' : '110%'); targetY = '55%'; }
+    if (Math.random() < 0.5) { targetX = randInt(-40,140)+'%'; targetY = '80%'; }
+    else { targetX = (Math.random()<0.5?'-10%':'110%'); targetY = '55%'; }
     targetScale = 0.3;
   } else {
-    targetX = { left: '25%', center: '50%', right: '75%' }[lockedH];
-    targetY = { low: '40%', mid: '52%', high: '62%' }[lockedV];
+    targetX = {left:'25%',center:'50%',right:'75%'}[lockedH];
+    targetY = {low:'40%',mid:'52%',high:'62%'}[lockedV];
     targetScale = 0.35;
   }
-
   goalkeeper.classList.remove('idle');
-  const gkDive = ['left', 'center', 'right'][randInt(0, 2)];
+  const gkDive = ['left','center','right'][randInt(0,2)];
   goalkeeper.className = 'dive-' + gkDive;
-
   requestAnimationFrame(() => {
     ball.style.transition = 'all 0.6s ease-in';
-    ball.style.left = targetX;
-    ball.style.bottom = targetY;
+    ball.style.left = targetX; ball.style.bottom = targetY;
     ball.style.transform = `translateX(-50%) scale(${targetScale})`;
   });
-
   setTimeout(() => {
     let type;
-    if (isMiss) {
-      type = 'miss';
-    } else if (gkDive === lockedH && lockedV !== 'high') {
-      type = 'save';
-    } else {
-      type = 'goal';
-    }
+    if (isMiss) type = 'miss';
+    else if (gkDive === lockedH && lockedV !== 'high') type = 'save';
+    else type = 'goal';
     onPenaltyResult(type);
   }, 700);
 }
@@ -1424,24 +1403,11 @@ function onPenaltyResult(type) {
   matchState = 'RESULT';
   resultOverlay.classList.add('show');
   resultText.className = type;
+  if (type === 'goal') { resultText.textContent = '¡GOL!'; playerScore++; playerResults.push('scored'); }
+  else { resultText.textContent = type === 'save' ? '¡PARADA!' : '¡FUERA!'; playerResults.push('missed'); }
 
-  if (type === 'goal') {
-    resultText.textContent = '¡GOL!';
-    playerScore++;
-    playerResults.push('scored');
-  } else {
-    resultText.textContent = type === 'save' ? '¡PARADA!' : '¡FUERA!';
-    playerResults.push('missed');
-  }
-
-  // Rival shoots (random: ~55% chance to score)
-  const rivalScores = Math.random() < 0.55;
-  if (rivalScores) {
-    rivalScore++;
-    rivalResults.push('scored');
-  } else {
-    rivalResults.push('missed');
-  }
+  if (Math.random() < getDiff().rivalChance) { rivalScore++; rivalResults.push('scored'); }
+  else { rivalResults.push('missed'); }
 
   $('mh-score1').textContent = playerScore;
   $('mh-score2').textContent = rivalScore;
@@ -1450,27 +1416,13 @@ function onPenaltyResult(type) {
 
   setTimeout(() => {
     resultOverlay.classList.remove('show');
-
     if (penaltyNum >= PENALTIES_PER_MATCH) {
-      // Handle tie: sudden death
-      if (playerScore === rivalScore) {
-        // Extra penalty (sudden death)
-        startPenalty();
-        return;
-      }
+      if (playerScore === rivalScore) { startPenalty(); return; }
       endMatch();
     } else {
-      // Check if match is already decided
-      const remaining = PENALTIES_PER_MATCH - penaltyNum;
-      const playerCanWin = playerScore + remaining > rivalScore;
-      const rivalCanWin = rivalScore + remaining > playerScore;
-      if (!rivalCanWin) {
-        endMatch(); // Player wins early
-      } else if (!playerCanWin) {
-        endMatch(); // Rival wins early
-      } else {
-        startPenalty();
-      }
+      const rem = PENALTIES_PER_MATCH - penaltyNum;
+      if (playerScore + rem <= rivalScore || rivalScore + rem <= playerScore) endMatch();
+      else startPenalty();
     }
   }, 1500);
 }
@@ -1478,40 +1430,25 @@ function onPenaltyResult(type) {
 function endMatch() {
   const match = bracket[currentRound][currentMatchIdx];
   const isTeam1 = match.team1.id === playerTeam.id;
-
-  if (isTeam1) {
-    match.score1 = playerScore;
-    match.score2 = rivalScore;
-  } else {
-    match.score1 = rivalScore;
-    match.score2 = playerScore;
-  }
-
+  if (isTeam1) { match.score1 = playerScore; match.score2 = rivalScore; }
+  else { match.score1 = rivalScore; match.score2 = playerScore; }
   const playerWon = playerScore > rivalScore;
-  match.winner = playerWon
-    ? playerTeam.id
-    : getCurrentRival().id;
+  match.winner = playerWon ? playerTeam.id : getCurrentRival().id;
   match.played = true;
 
-  // Show final result briefly
   phaseLabel.textContent = playerWon ? '¡HAS GANADO!' : 'HAS PERDIDO';
   questionText.textContent = `${playerScore} - ${rivalScore}`;
   btns.forEach(b => { b.textContent = ''; b.disabled = true; });
 
   setTimeout(() => {
     if (!playerWon) {
-      // Eliminated
-      showScreen('bracket-screen');
-      renderBracket();
+      showScreen('bracket-screen'); renderBracket();
       $('bracket-play-btn').textContent = 'VOLVER AL INICIO';
       $('bracket-play-btn').onclick = () => showScreen('title-screen');
     } else if (currentRound >= 3) {
-      // Won the final!
-      showScreen('bracket-screen');
-      renderBracket();
+      showScreen('bracket-screen'); renderBracket();
     } else {
-      showScreen('bracket-screen');
-      renderBracket();
+      showScreen('bracket-screen'); renderBracket();
     }
   }, 2500);
 }
@@ -1526,9 +1463,7 @@ function showChampion() {
 }
 
 $('replay-btn').addEventListener('click', () => {
-  selectedTeamId = null;
-  bracket = [];
-  currentRound = 0;
+  selectedTeamId = null; bracket = []; currentRound = 0;
   showScreen('title-screen');
 });
 
@@ -1536,6 +1471,8 @@ $('replay-btn').addEventListener('click', () => {
 // INIT
 // ========================
 btns.forEach(b => b.disabled = true);
+
+// Ball is now an emoji (⚽) set directly in HTML
 </script>
 </body>
 </html>
